@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-57BISzzihvOh73WDY4K9HYqehnMgALung+bnm+1GqN4=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NQzeIqfRGfCkzS6aVMu5I9z0cvqmlRTZSg+Dq2LrIgg=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5d8c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -486,6 +486,90 @@ dialog#dlg.pse{width:min(1360px,97vw);max-width:97vw;height:92vh;padding:0;overf
 #dlFab{position:fixed;inset-inline-start:18px;bottom:22px;z-index:30;display:flex;align-items:center;gap:8px;border:0;border-radius:28px;padding:12px 20px;background:#c27c0e;color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 #dlFab[hidden]{display:none}
 @media print{#dlFab{display:none!important}}
+/* ================= التبسيط: واجهة سهلة لمن لم يستخدم الحاسوب كثيراً =================
+   خط أكبر، أزرار أوضح، اختيار بالضغط بدل القوائم المنسدلة، وشرح قصير في كل صفحة */
+body{font-size:16px}
+nav button{font-size:15.5px;padding:9px 13px}
+nav button .nvi{display:block;width:19px;height:19px}
+nav button .nvs{display:none}
+button.b{padding:9px 16px;border-radius:8px}
+button.b.sm{padding:6px 12px}
+input,select,textarea{padding:9px 11px}
+.seg button{font-size:15px;padding:7px 16px}
+.grid input{width:64px;font-size:17px;padding:7px 2px;font-weight:600}
+.grid td.n{font-size:16px}
+kbd{display:inline-block;border:1px solid #b8c2cc;border-bottom-width:2px;border-radius:5px;padding:0 6px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+/* زر المساعدة */
+.hbtn{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--pri);border:0;border-radius:18px;padding:6px 13px 6px 11px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.hbtn:hover{background:#eaf2f9}
+.hbtn .ico{width:18px;height:18px}
+ol.helpol{margin:0;padding-inline-start:22px;line-height:1.9;font-size:16px}
+ol.helpol li{margin:3px 0}
+/* بطاقات المهام */
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:6px 0 16px}
+.task{display:flex;gap:14px;align-items:center;text-align:right;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04);transition:box-shadow .15s,border-color .15s}
+.task:hover,.task:focus-visible{border-color:var(--pri);box-shadow:0 6px 18px rgba(31,95,139,.16)}
+.task .ti,.wl .ti{width:54px;height:54px;border-radius:14px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;flex:none}
+.task .ti .ico,.wl .ti .ico{width:29px;height:29px}
+.task b{display:block;font-size:18.5px;margin-bottom:4px}
+.task .d{display:block;color:var(--muted);font-size:14.5px;line-height:1.5}
+.status-line{display:flex;align-items:center;gap:10px;border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:15.5px;border:1px solid}
+.status-line.ok{background:#edf7f0;border-color:#c5e5cf;color:#1e6b3a;font-weight:700}
+.status-line.wn{background:#fff7e8;border-color:#f0d9a8;color:#6b4a07}
+.status-line .ico{width:22px;height:22px}
+/* نافذة الترحيب */
+.wl{display:grid;gap:10px}
+.wl-i{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.wl-i b{display:block;font-size:17px}.wl-i span{color:var(--muted)}
+.wl .ti{width:46px;height:46px}
+/* الاختيار بالأزرار */
+.pick{display:flex;flex-wrap:wrap;gap:7px}
+.pick button{font:inherit;font-size:15px;border:1px solid #c3ccd6;background:#fff;border-radius:10px;padding:6px 13px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px;line-height:1.35}
+.pick button:hover{border-color:var(--pri);background:#f4f8fc}
+.pick button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.pick button .dn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2e7d32;color:#fff;font-size:11px;font-weight:700}
+.pick button.on .dn{background:#fff;color:var(--pri)}
+.pick.foc button.all{border-style:dashed}
+.gctx .fl .pick,.bar .fl .pick{margin-top:2px}
+.gpick{padding:6px 18px!important}
+.gstep{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.gfoc{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.gfoc .prog{margin-inline-start:auto;min-width:180px}
+.gstep:last-child{border-bottom:0}
+.gstep > b{font-size:15.5px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.gstep > b i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--pri);color:#fff;display:inline-grid;place-items:center;font-size:13px}
+.gstep .prog{margin:0}.gstep .pgs{display:flex;gap:14px;flex-wrap:wrap}
+.gstu{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.gstu select{min-width:260px;max-width:100%}
+.hint{display:flex;gap:10px;align-items:center;background:#eef6fc;border:1px solid #cfe3f3;border-radius:12px;padding:11px 16px;margin:12px 0;font-size:15.5px;color:#163f5c}
+.hint .ico{width:22px;height:22px;flex:none;color:var(--pri)}
+.hint.warn{background:#f2f4f7;border-color:#d5dbe2;color:#334155}.hint.warn .ico{color:#475569}
+details.more{margin-top:12px}
+details.more > summary{cursor:pointer;color:var(--pri);font-weight:700;padding:6px 2px;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.more > summary::before{content:'◂';transition:transform .15s}
+details.more[open] > summary::before{transform:rotate(-90deg)}
+details.more > summary::-webkit-details-marker{display:none}
+.setnav button small{white-space:normal;line-height:1.4}
+/* حجم الخط: عادي / كبير / كبير جداً (لا يؤثر في المطبوعات) */
+body.uiz-1 header.top,body.uiz-1 #app,body.uiz-1 dialog{zoom:1.12}
+body.uiz-2 header.top,body.uiz-2 #app,body.uiz-2 dialog{zoom:1.25}
+@media (max-width:1100px){ .hbtn span{display:none} .hbtn{padding:6px 8px} }
+body.uiz-1 header.top .hsep,body.uiz-1 header.top #hLogo,body.uiz-1 header.top .brand,
+body.uiz-2 header.top .hsep,body.uiz-2 header.top #hLogo,body.uiz-2 header.top .brand{display:none!important}
+body.uiz-2 header.top .app-mark b,body.uiz-2 .hbtn span,body.uiz-2 #saved span{display:none}
+@media (max-width:1280px){ body.uiz-1 .hbtn span,body.uiz-1 #saved span{display:none} }
+@media (max-width:760px){
+  .tasks{grid-template-columns:1fr 1fr;gap:10px}
+  .task{flex-direction:column;text-align:center;padding:14px 10px;gap:8px}
+  .task b{font-size:16.5px}.task .d{font-size:13px}
+  .gpick{padding:4px 12px!important}
+  .gstep{grid-template-columns:1fr;gap:5px;padding:8px 0}
+  .gpick .pick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;scroll-snap-type:x proximity;margin-inline:-12px;padding-inline:12px}
+  .gpick .pick::-webkit-scrollbar{display:none}
+  .gpick .pick button{flex:none;white-space:nowrap;scroll-snap-align:center}
+  .gfoc{display:block}.gfoc .prog{margin-top:6px}
+  .pick{gap:6px}.pick button{padding:8px 12px}
+  .gstu select{min-width:0;width:100%}
+  .hint{font-size:14.5px}
+}
 /* ================= التصميم المتجاوب: حاسوب ← تابلت ← هاتف ================= */
 nav button .nvi,nav button .nvs{display:none}
 nav button{display:inline-flex;align-items:center;gap:6px}
@@ -1024,6 +1108,8 @@ document.addEventListener('scroll', e=>{ if (POP && !POP.m.contains(e.target)) c
 /* أزرار متجاورة (بديل القائمة المنسدلة للخيارات القليلة) */
 const segHTML = (key, opts, cur) => `<div class="seg" data-seg="${key}" role="group">${opts.map(([v,t])=>`<button type="button" data-v="${esc(v)}" class="${String(cur??'')===String(v)?'on':''}" aria-pressed="${String(cur??'')===String(v)}">${esc(t)}</button>`).join('')}</div>`;
 function bindSeg(key, fn){ $$(`[data-seg="${key}"] button`).forEach(b=>b.onclick=()=>fn(b.dataset.v)); }
+/* اختيار الصف بأزرار ظاهرة بدل قائمة منسدلة (أسهل لغير المتمرسين) */
+const clsPick = (all=false) => `<div class="fl"><span>الصف</span><div class="pick">${all?`<button data-pc="" class="${!ST.cls?'on':''}">كل الصفوف</button>`:''}${DB.classes.map(c=>`<button data-pc="${c.id}" class="${c.id===ST.cls?'on':''}">${esc(c.name)}</button>`).join('')}</div></div>`;
 const secSeg = cid => `<div class="fl"><span>الشعبة</span>${segHTML('sec', [['','الكل'], ...secsOf(cid).map(x=>[x,x])], ST.sec)}</div>`;
 function bindSecSeg(){ bindSeg('sec', v=>{ ST.sec=v; keepView(); render(); }); }
 /* أيقونات خطية (24×24) للعناوين الرئيسية؛ ترث اللون من النص */
@@ -1044,6 +1130,11 @@ const ICONS = {
   file:'<path d="M5 3h11.5L19 5.5V21H5z"/><path d="M8 3v5h7.5V3M8 21v-7h8v7"/>',
   danger:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3h.01"/>',
   style:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17v.3"/>',
+  textsz:'<path d="M3 19 8 6l5 13M4.8 14.5h6.4M15 19l3-8 3 8M15.9 16.6h4.2"/>',
   nv_home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10M10 20v-5.5h4V20"/>',
   nv_students:'<circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.8-3.4 3.2-5.2 6.2-5.2s5.4 1.8 6.2 5.2"/><path d="M15.5 4.9a3.3 3.3 0 0 1 0 6.3M17.6 14.6c2 .7 3.2 2.3 3.6 4.9"/>',
   nv_grades:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
@@ -1059,7 +1150,73 @@ const STAGES = [['a1','الفصل الأول'],['mid','نصف السنة'],['a2'
 function stageDone(st, sid, k, cls){ const g = DB.grades[st.id]?.[sid] || {}; if (!takes(st.id, subjById(sid))) return true; return g[k]!=null || (k==='fin' && calcFor(st.id, sid, cls).exempt); }
 
 /* ================= التنقل ================= */
-const VIEWS = [['home','الرئيسية'],['students','الطلبة'],['grades','إدخال الدرجات'],['results','النتائج'],['prints','المطبوعات'],['audit','سجل التعديلات',1],['settings','الإعدادات',1]];
+/* ================= المساعدة والتبسيط =================
+   - زر «مساعدة» ثابت في الأعلى يشرح الصفحة الحالية بخطوات قصيرة وبلغة بسيطة.
+   - نافذة ترحيب عند أول دخول لكل مستخدم على هذا الجهاز (يمكن إعادتها من قائمة المستخدم).
+   - حجم الخط: عادي / كبير / كبير جداً (يُحفظ على هذا الجهاز). */
+const HELP = {
+  home:{t:'الصفحة الرئيسية', s:[
+    'هذه صفحة البداية. اختر من البطاقات الكبيرة ما تريد فعله.',
+    '<b>إدخال الدرجات</b>: لكتابة درجات الطلبة.',
+    '<b>الطباعة</b>: لطباعة سجل المدرس والسجل الوسطي وبطاقات التبليغ والقوائم.',
+    '<b>النتائج</b>: لرؤية نتيجة كل طالب (ناجح، مكمل، راسب).',
+    'أسفل الصفحة ترى الدرجات التي لم تُدخل بعد. اضغط على أي سطر لتذهب إليه مباشرة.']},
+  grades:{t:'إدخال الدرجات', s:[
+    'اضغط على اسم <b>الصف</b>، ثم <b>المادة</b>، ثم <b>الشعبة</b>.',
+    'اختر <b>الدرجة</b> التي تريد كتابتها الآن: الفصل الأول، أو نصف السنة، أو غيرها. يفتح البرنامج تلقائياً على أول درجة لم تكتمل.',
+    'اضغط على خانة الطالب الأول، واكتب الدرجة، ثم اضغط <kbd>Enter</kbd> لتنتقل إلى الطالب التالي.',
+    '<b>لا يوجد زر حفظ</b>: كل درجة تُحفظ فور كتابتها، وتظهر كلمة «محفوظ» أعلى الشاشة.',
+    'الدرجة الأقل من درجة النجاح تظهر <b style="color:var(--bad)">بالأحمر</b> تلقائياً.',
+    'العلامة ✓ بجانب المادة أو الدرجة تعني أن إدخالها اكتمل لكل الطلبة.',
+    'الخانة الرمادية لا تُكتب: إما أنها تُحسب وحدها، أو أنها مقفلة.',
+    'لكتابة كل مواد طالب واحد: «أدوات أخرى» ← «الإدخال حسب الطالب».']},
+  students:{t:'الطلبة', s:[
+    'اختر الصف والشعبة لترى أسماء طلبتها.',
+    'لإضافة أسماء: اضغط «+ إضافة طلبة». يمكنك إضافة طالب واحد، أو لصق قائمة أسماء منسوخة من Excel أو Word.',
+    'لتعديل اسم: اضغط «تعديل» بجانبه.',
+    'للبحث عن طالب: اكتب جزءاً من اسمه في خانة «بحث».']},
+  results:{t:'النتائج', s:[
+    'يعرض نتيجة كل طالب في الصف والشعبة المختارة، مع درجاته النهائية في كل مادة.',
+    'اضغط على «ناجح» أو «مكمل» أو «راسب» أعلى الجدول لترى هذه الفئة فقط.',
+    'الدرجة المشطوبة وبجانبها درجة خضراء تعني أن الطالب نجح بدرجات القرار.',
+    'للطباعة اضغط «طباعة» أعلى الصفحة.']},
+  prints:{t:'الطباعة', s:[
+    'اختر الصف والشعبة من الأعلى.',
+    'اختر من القائمة ما تريد طباعته. تحت كل اسم شرح قصير لما هو.',
+    'اضغط الزر الأزرق «طباعة». تفتح نافذة الطباعة؛ اختر الطابعة ثم اطبع، أو اختر «حفظ بصيغة PDF».',
+    'بعض المطبوعات فيها زر «تنزيل Word» لمن يريد تعديلها في Word.']},
+  audit:{t:'سجل التعديلات', s:[
+    'كل تغيير في البرنامج مسجّل هنا: من غيّره، ومتى، والقيمة قبل التغيير وبعده.',
+    'استعمل التصفية للبحث عن تعديل معيّن، مثل درجة طالب.']},
+  settings:{t:'الإعدادات', s:[
+    'هذه الصفحة للمدير فقط. أغلب ما فيها يُضبط مرة واحدة في بداية العام.',
+    'اختر القسم من القائمة الجانبية: بيانات المدرسة، قواعد النجاح، الصفوف والمواد، المستخدمون…',
+    'كل تغيير يُحفظ تلقائياً ويُسجَّل في سجل التعديلات.',
+    '«منطقة الخطر» فيها عمليات لا يمكن التراجع عنها، ويُطلب لها كلمة المرور.']}
+};
+function helpDlg(){
+  const h = HELP[ST.view] || HELP.home;
+  ask({title:'مساعدة: '+h.t, cancel:null, ok:'فهمت', wide:true, html:`<ol class="helpol">${h.s.map(x=>`<li>${x}</li>`).join('')}</ol>
+    <p class="muted" style="margin:12px 0 0">للعودة إلى الجولة التعريفية: اضغط اسمك أعلى الشاشة ← «الجولة التعريفية».</p>`});
+}
+const UIZ = ['عادي','كبير','كبير جداً'];
+const uiZoom = () => { try { return Math.min(2, Math.max(0, Number(localStorage.getItem('qs-zoom'))||0)); } catch(e){ return 0; } };
+function applyZoom(z){ document.body.classList.remove('uiz-1','uiz-2'); if (z) document.body.classList.add('uiz-'+z); }
+function setZoom(z){ try { localStorage.setItem('qs-zoom', String(z)); } catch(e){} applyZoom(z); render(); toast('حجم الخط: '+UIZ[z]); }
+function welcomeDlg(force=false, tries=0){
+  /* لا تُفتح فوق نافذة أخرى (مثل مفتاح الاسترداد أو تنبيه)؛ تنتظر حتى تُغلق */
+  if (!force && document.querySelector('dialog[open]')){ if (tries<40) setTimeout(()=>welcomeDlg(false, tries+1), 1500); return; }
+  if (!force && !SES.dek) return;
+  const key = 'qs-welcome-'+(SES.user?.id||'');
+  try { if (!force && localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch(e){ if (!force) return; }
+  const T = [['nv_grades','إدخال الدرجات','اختر الصف والمادة والشعبة بالضغط عليها، ثم اكتب الدرجات. كل درجة تُحفظ وحدها.'],
+             ['nv_prints','الطباعة','سجل المدرس، والسجل الوسطي، وبطاقات التبليغ، والقوائم، جاهزة للطباعة.'],
+             ['nv_results','النتائج','يحسب البرنامج النتائج وحده: ناجح، مكمل، راسب، مع درجات القرار.']];
+  ask({title:'أهلاً بك في القسطاس', cancel:null, ok:'ابدأ', wide:true, html:`<p style="margin:0 0 12px">برنامج لتسجيل درجات الطلبة وحساب نتائجهم وطباعة سجلاتهم. أهم ما ستفعله:</p>
+    <div class="wl">${T.map(([i,t,d])=>`<div class="wl-i"><span class="ti">${ico(i)}</span><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
+    <p style="margin:14px 0 0">إذا احتجت شرحاً في أي صفحة اضغط زر <b>«؟ مساعدة»</b> أعلى الشاشة. ولتكبير الكتابة: اضغط اسمك أعلى الشاشة ← «حجم الخط».</p>`});
+}
+const VIEWS = [['home','الرئيسية'],['students','الطلبة'],['grades','إدخال الدرجات'],['results','النتائج'],['prints','الطباعة'],['audit','سجل التعديلات',1],['settings','الإعدادات',1]];
 function go(v){ ST.view=v; keepView(); render(); }
 function render(){
   closePop();
@@ -1072,11 +1229,17 @@ function render(){
   $('#nav').innerHTML = VIEWS.filter(v=>!v[2] || isAdmin()).map(([k,t])=>`<button class="${ST.view===k?'on':''}" data-v="${k}" ${ST.view===k?'aria-current="page"':''}>${ico('nv_'+k,'ico nvi')}<span>${t}</span><span class="nvs">${NV_SHORT[k]||t}</span></button>`).join('');
   $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
   const nm = SES.user?.name || '';
-  $('#who').innerHTML = `<button id="saved" class="svb ${SES.saveState||'ok'}" type="button"><i></i><span>${esc(SES.saveText||'محفوظ')}</span></button>
+  applyZoom(uiZoom());
+  $('#who').innerHTML = `<button id="helpB" class="hbtn" type="button" title="شرح هذه الصفحة">${ico('help')}<span>مساعدة</span></button><button id="saved" class="svb ${SES.saveState||'ok'}" type="button"><i></i><span>${esc(SES.saveText||'محفوظ')}</span></button>
     <button id="uMenu" class="ubtn" type="button" aria-haspopup="menu" aria-expanded="false"><span class="av">${esc(nm.trim().replace(/^ال(?=\S{2})/,'').charAt(0)||'؟')}</span><span class="un">${esc(nm)}</span><span class="car"></span></button>`;
   $('#saved').onclick = ()=>{ if (!SES.handle && SES.lastText) downloadFile(); };
+  $('#helpB').onclick = helpDlg;
   $('#uMenu').onclick = e=>popMenu(e.currentTarget, [
     {head:true, html:`<b>${esc(nm)}</b><span>${ROLE_AR[SES.user?.role]||''}${isAdmin()?' — كل الصلاحيات':' — إدخال الدرجات والطباعة'}</span><span>الملف: ${esc(SES.fileName)}</span>`},
+    {head:true, html:'<b>حجم الخط</b>'},
+    ...UIZ.map((t,z)=>({t, check:uiZoom()===z, f:()=>setZoom(z)})),
+    {sep:true},
+    {t:'الجولة التعريفية', f:()=>welcomeDlg(true)},
     {t:'تغيير كلمة المرور', f:()=>changePasswordDlg()},
     {t:'قفل البرنامج', hint:`يُقفل وحده بعد ${Number(DB.settings.idleMin)||15} دقيقة`, f:lockScreen},
     !SES.handle ? {t:'تنزيل الملف المحدّث', pri:true, f:downloadFile} : null,
@@ -1093,17 +1256,27 @@ function filterBar({subj=false, allSec=true, allCls=false, allSubj=false}={}){
   if (!allSec && !secs.includes(ST.sec)) ST.sec = secs[0] || '';
   if (ST.sec && !secs.includes(ST.sec)) ST.sec = '';
   return `
-    <label>الصف<select id="fCls">${allCls?opt('','كل الصفوف',ST.cls):''}${DB.classes.map(c=>opt(c.id,c.name,ST.cls)).join('')}</select></label>
+    ${clsPick(allCls)}
     <label>الشعبة<select id="fSec">${allSec?opt('','كل الشعب',ST.sec):''}${secs.map(s=>opt(s,s,ST.sec)).join('')}</select></label>
     ${subj ? `<label>المادة<select id="fSubj">${allSubj?opt('*','كل المواد',ST.subj):''}${subs.map(s=>opt(s.id,s.name,ST.subj)).join('')}</select></label>` : ''}`;
 }
 function bindFilters(){
   const f=(id,k)=>{ const el=$(id); if (el) el.onchange=()=>{ ST[k]=el.value; keepView(); render(); }; };
   f('#fCls','cls'); f('#fSec','sec'); f('#fSubj','subj');
+  $$('[data-pc]').forEach(b=>b.onclick=()=>{ ST.cls=b.dataset.pc; keepView(); render(); });
 }
 const noClasses = ()=>{ $('#app').innerHTML='<div class="card empty">أضف صفاً أولاً من الإعدادات.</div>'; };
 
 /* ================= الرئيسية ================= */
+/* بطاقات المهام الكبيرة: أول ما يراه المستخدم */
+function homeTasks(){
+  const T = [['grades','nv_grades','إدخال الدرجات','اكتب درجات الطلبة لكل مادة'],
+             ['prints','nv_prints','الطباعة','السجلات وبطاقات التبليغ والقوائم'],
+             ['results','nv_results','النتائج','ناجح، مكمل، راسب لكل طالب'],
+             ['students','nv_students','الطلبة','أسماء الطلبة وشعبهم'],
+             ['reports','reports','تقارير الأداء','تحليل الدرجات ومقترحات للتحسين']];
+  return `<div class="tasks">${T.map(([v,i,t,d])=>`<button class="task" data-task="${v}"><span class="ti">${ico(i)}</span><span><b>${t}</b><span class="d">${d}</span></span></button>`).join('')}</div>`;
+}
 function vHome(){
   const act = DB.students.filter(s=>!s.archived);
   const banner = SES.backupPending ? `<div class="banner warn"><span class="bi">!</span><div>النسخ الاحتياطي التلقائي متوقف: المتصفح يحتاج إذنك للوصول إلى مجلد «${esc(SES.backupPending.name)}». اضغط «السماح بالوصول…» ثم اختر المجلد نفسه في النافذة. إن كان على فلاش فتأكد أنه متصل.</div><button class="b s" id="bkAllow">السماح بالوصول…</button></div>`
@@ -1114,7 +1287,7 @@ function vHome(){
     ${[['أضف الطلبة','من صفحة الطلبة: إضافة، أو لصق قائمة، أو استيراد ملف.','students'],['وزّع سجل المدرس','اطبعه فارغاً، أو نزّل نموذج Excel لكل مادة من صفحة الإدخال.','prints'],['أدخل الدرجات','يدوياً، أو باستيراد ملف المدرس بمطابقة تامة.','grades'],['اطبع النتائج','السجل الوسطي وبطاقات التبليغ والقوائم.','prints']]
       .map(([t,d,v],i)=>`<button class="step" data-go="${v}"><span class="sn">${AR(i+1)}</span><b>${t}</b><span class="muted">${d}</span></button>`).join('')}</div>`;
   if (!act.length){
-    $('#app').innerHTML = pageHead('الرئيسية', 'العام الدراسي '+esc(DB.settings.year)) + banner +
+    $('#app').innerHTML = pageHead('ماذا تريد أن تفعل؟', 'العام الدراسي '+esc(DB.settings.year)) + banner +
       `<div class="card empty" style="padding:40px"><div style="font-size:18px;font-weight:700;color:var(--ink);margin-bottom:8px">لا يوجد طلبة بعد</div>ابدأ بإضافة أسماء الطلبة أو استيرادها.<div style="margin-top:16px"><button class="b" data-go="students">الذهاب إلى صفحة الطلبة</button></div></div>` + steps;
   } else {
     const res = act.map(studentResult), cnt = k => res.filter(r=>r.kind===k).length;
@@ -1140,7 +1313,10 @@ function vHome(){
     const SN = Object.fromEntries(STAGES);
     missing.sort((a,b)=>STAGES.findIndex(x=>x[0]===a.k)-STAGES.findIndex(x=>x[0]===b.k) || a.miss-b.miss);
     const shown = missing.slice(0,8);
-    $('#app').innerHTML = pageHead('الرئيسية', 'ملخص العام الدراسي '+esc(DB.settings.year), `<button class="b" data-go="grades">إدخال الدرجات</button><button class="b s" data-go="prints">المطبوعات</button>`) + banner + `
+    const pend = missing.length;
+    $('#app').innerHTML = pageHead('ماذا تريد أن تفعل؟', 'اضغط على ما تريد · العام الدراسي '+esc(DB.settings.year)) + banner + homeTasks()
+      + `<div class="status-line ${pend?'wn':'ok'}">${pend ? `${ico('info','ico')}<span>بعض الدرجات لم يكتمل إدخالها بعد. تجدها في «ينقصه إدخال» أسفل الصفحة؛ اضغط على أي سطر لتذهب إليه مباشرة.</span>` : `<span>✓ كل الدرجات التي بدأ إدخالها مكتملة.</span>`}</div>`
+      + '<h3 class="sec-t">متابعة الإدخال والنتائج</h3>' + `
       <div class="kpis">${kpi(act.length,'طالب مسجّل','pri')}${kpi(cnt('ok'),'ناجح','ok')}${kpi(cnt('warn'),'مكمل','warn')}${kpi(cnt('bad'),'راسب','bad')}${kpi(cnt('mut'),'نتيجته غير مكتملة','mut')}</div>
       <div class="home2">
         <div class="card"><h3>اكتمال إدخال الدرجات</h3><p class="muted" style="margin:-4px 0 12px">لكل شعبة: عدد الطلبة الذين أُدخلت درجاتهم في كل المواد، لكل مرحلة.</p>
@@ -1150,11 +1326,12 @@ function vHome(){
             ${missing.length>8?`<div class="muted" style="margin-top:8px">و${missing.length-8} مادة أخرى.</div>`:''}`
             : '<div class="okmsg">✓ لا يوجد نقص في المراحل التي بدأ إدخالها.</div>'}
           <p class="muted" style="margin:10px 0 0;font-size:13px">تظهر هنا المواد غير المكتملة في المراحل التي بدأ إدخالها فقط.</p></div>
-      </div>` + steps;
+      </div>` + (isAdmin() ? steps : '');
     $$('[data-gs]').forEach(b=>b.onclick=()=>{ const [c,s]=b.dataset.gs.split('|'); ST.cls=c; ST.sec=s; go('grades'); });
     $$('[data-gm]').forEach(b=>b.onclick=()=>{ const [c,s,sb]=b.dataset.gm.split('|'); ST.cls=c; ST.sec=s; ST.subj=sb; go('grades'); });
   }
   $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  $$('[data-task]').forEach(b=>b.onclick=()=>{ const v=b.dataset.task; if (v==='reports'){ ST.prTab='reports'; go('prints'); } else go(v); });
   $('#bkAllow') && ($('#bkAllow').onclick = e=>allowBackupDir(e.currentTarget));
   $('#bk') && ($('#bk').onclick = ()=>chooseBackupDir().then(()=>{ toast('حُدّد مجلد النسخ الاحتياطي'); render(); }).catch(err=>{ if (err.name!=='AbortError') uiAlert(err.message); }));
 }
@@ -1173,7 +1350,7 @@ function vStudents(){
   const sub = `${cls?esc(cls.name):'كل الصفوف'} · ${ST.sec?'الشعبة '+esc(ST.sec):'كل الشعب'} · ${list.length} طالباً`;
   $('#app').innerHTML = pageHead('الطلبة', sub, `${isAdmin()?'<button class="b" id="addMenu" aria-haspopup="menu">+ إضافة طلبة <span class="car"></span></button>':''}<button class="b s" id="csvSt">تصدير Excel</button>`) + `
     <div class="card gctx"><div class="bar">
-      <label>الصف<select id="fCls">${opt('','كل الصفوف',ST.cls)}${DB.classes.map(c=>opt(c.id,c.name,ST.cls)).join('')}</select></label>
+      ${clsPick(true)}
       ${cls ? secSeg(cls.id) : ''}
       <label>بحث<span class="srch"><input id="fQ" value="${esc(ST.q)}" placeholder="الاسم أو رقم القيد" autocomplete="off"></span></label>
       <label class="chk" style="align-self:center;margin-top:18px"><input type="checkbox" id="fArc" ${ST.archived?'checked':''}> إظهار المؤرشفين</label>
@@ -1368,11 +1545,11 @@ function vGrades(){
   filterBar({subj:true});                       /* يضبط الصف والمادة والشعبة المختارة */
   const cls = clsById(ST.cls), sid = ST.subj, subj = subjById(sid), list = studentsOf(ST.cls, ST.sec), seq = seqMap(ST.cls);
   const min = cls.ministerial, pm = PM(), pool = qPool(cls), secs = secsOf(cls.id);
-  const F = min ? ['a1','mid','a2','sai','saiQ'] : ['a1','mid','a2','sai','fin','final','finalQ','sec','final2Q'];
+  let F = min ? ['a1','mid','a2','sai','saiQ'] : ['a1','mid','a2','sai','fin','final','finalQ','sec','final2Q'];
   const CALC = {sai:1, final:1, finalQ:1, saiQ:1, final2Q:1};
   const LBL = {a1:'الفصل الأول', mid:'نصف السنة', a2:'الفصل الثاني', sai:'السعي', fin:'الامتحان', final:'النهائية', q:'الدرجات', finalQ:'بعد القرار', saiQ:'بعد القرار', sec:'الإكمال', final2Q:'النهائية'};
   LBL.finalQ = 'بعد القرار';
-  const GROUPS = min ? [['السعي السنوي',4],['القرار',1]] : [['السعي السنوي',4],['نهاية السنة',3],['الدور الثاني',2]];
+  let GROUPS = min ? [['السعي السنوي',4],['القرار',1]] : [['السعي السنوي',4],['نهاية السنة',3],['الدور الثاني',2]];
   const lockTag = k => isLocked(cls.id,k) ? '<span class="lkb">مقفل</span>' : '';
   /* طريقتا الإدخال: حسب المادة (كل الطلبة لمادة واحدة) أو حسب الطالب (كل المواد لطالب واحد) */
   const byStu = ST.gmode==='stu';
@@ -1381,7 +1558,19 @@ function vGrades(){
   /* اكتمال الإدخال لكل مرحلة في الاختيار الحالي */
   const PL = {a1:'الفصل الأول', mid:'نصف السنة', a2:'الفصل الثاني', fin:'نهاية السنة'};
   const progItems = byStu ? (stu ? subsAll.filter(x=>takes(stu.id,x)).map(x=>[stu.id, x.id]) : []) : (sid ? list.map(s=>[s.id, sid]) : []);
-  const progHTML = () => (min?['a1','mid','a2']:['a1','mid','a2','fin']).map(k=>{
+  /* التبسيط: إدخال درجة واحدة في كل مرة (أعمدة أقل)، أو «كل الدرجات» لمن يريد الجدول الكامل.
+     الافتراضي: أول مرحلة لم يكتمل إدخالها في الاختيار الحالي. */
+  const FOCI = (min ? [['a1','الفصل الأول'],['mid','نصف السنة'],['a2','الفصل الثاني']]
+    : [['a1','الفصل الأول'],['mid','نصف السنة'],['a2','الفصل الثاني'],['fin','نهاية السنة'],['sec','الدور الثاني']]).concat([['all','كل الدرجات']]);
+  const FCOLS = {a1:['a1'], mid:['mid'], a2: min ? ['a2','sai','saiQ'] : ['a2','sai'], fin:['sai','fin','final','finalQ'], sec:['finalQ','sec','final2Q']};
+  const stDone = k => progItems.length>0 && progItems.every(([a,b])=>{ const g=DB.grades[a]?.[b]||{}; return g[k]!=null || (k==='fin' && calcFor(a,b,cls).exempt); });
+  let foc = ST.gfocus;
+  if (!FOCI.some(x=>x[0]===foc)) foc = ['a1','mid','a2'].concat(min?[]:['fin']).find(k=>!stDone(k)) || (min ? 'all' : 'sec');
+  if (foc!=='all'){ F = FCOLS[foc]; GROUPS = [[FOCI.find(x=>x[0]===foc)[1], F.length]]; if (F.length===1) LBL[F[0]] = 'الدرجة (من 100)'; }
+  const focLocked = foc!=='all' && foc!=='sai' && F.some(k=>!CALC[k] && isLocked(cls.id, k));
+  /* علامة ✓ على المادة التي اكتمل إدخال الدرجة المختارة فيها */
+  const subjDone = x => foc!=='all' && foc!=='sec' && list.length>0 && list.every(st=>{ if (!takes(st.id, x)) return true; const g=DB.grades[st.id]?.[x.id]||{}; return g[foc]!=null || (foc==='fin' && calcFor(st.id, x.id, cls).exempt); });
+  const progHTML = () => (min?['a1','mid','a2']:['a1','mid','a2','fin']).filter(k=>foc==='all'||foc==='sec'||k===foc).map(k=>{
     const done = progItems.filter(([a,b])=>{ const g=DB.grades[a]?.[b]||{}; return g[k]!=null || (k==='fin' && calcFor(a,b,cls).exempt); }).length;
     const full = done===progItems.length, pc = Math.round(100*done/progItems.length);
     return `<div class="pg"><div class="pg-t"><span>${PL[k]}</span><b class="${full?'ok':'wn'}">${done} من ${progItems.length}</b></div><div class="pg-b"><i class="${full?'ok':'wn'}" style="width:${pc}%"></i></div></div>`;
@@ -1400,36 +1589,52 @@ function vGrades(){
   $('#app').innerHTML = `
   <div class="ghead">
     <div><h2>إدخال الدرجات</h2><div class="muted">${byStu ? (stu ? `${esc(stu.name)} — ${esc(secLabel(cls,stu.section))} — كل المواد` : esc(cls.name)) : `${esc(subj?.name||'—')} — ${esc(ST.sec?secLabel(cls,ST.sec):cls.name+' (كل الشعب)')} — ${list.length} طالباً`}</div></div>
-    <div class="gact">${!byStu && sid && list.length ? `<button class="b" id="xlI">استيراد من Excel…</button><button class="b s" id="xlT" title="سجل المدرس بصيغة Excel: الأسماء والتسلسل مقفلة، وخانات الدرجات فقط قابلة للكتابة">تنزيل نموذج المدرس</button>`:''}<button class="b g" id="gHelp">؟ طريقة الاحتساب</button></div>
+    <div class="gact"><button class="b s" id="gTools" aria-haspopup="menu">${ico('more','ico')}أدوات أخرى</button></div>
   </div>
-  <div class="card gctx"><div class="bar">
-    <div class="fl"><span>طريقة الإدخال</span><div class="seg">${[['subj','حسب المادة'],['stu','حسب الطالب']].map(([k,t])=>`<button data-gm="${k}" class="${(ST.gmode||'subj')===k?'on':''}">${t}</button>`).join('')}</div></div>
-    <label>الصف<select id="fCls">${DB.classes.map(c=>opt(c.id,c.name,ST.cls)).join('')}</select></label>
-    ${byStu ? `<label>الطالب<select id="fStu" class="combo">${list.map(x=>opt(x.id, `${seq[x.id]}. ${x.name}${ST.sec?'':' ('+x.section+')'}`, ST.gst)).join('')}</select></label>
-      <div class="gnav"><button class="b s sm" id="gPrev" ${!stu||list.indexOf(stu)===0?'disabled':''} title="الطالب السابق (Page Up)">→ السابق</button><button class="b s sm" id="gNext" ${!stu||list.indexOf(stu)===list.length-1?'disabled':''} title="الطالب التالي (Page Down)">التالي ←</button></div>`
-      : `<label>المادة<select id="fSubj">${clsSubjects(cls).map(s=>opt(s.id,s.name,ST.subj)).join('')}</select></label>`}
-    <div class="fl"><span>الشعبة</span><div class="seg">${['',...secs].map(x=>`<button data-sg="${esc(x)}" class="${ST.sec===x?'on':''}">${x?esc(x):'الكل'}</button>`).join('')}</div></div>
-    <span style="flex:1"></span>
-    ${prog ? `<div class="prog"><div class="muted">اكتمال الإدخال${ST.sec?' في هذه الشعبة':''}</div><div class="pgs">${prog}</div></div>` : ''}
-  </div></div>
-  <div class="stages"><b>مراحل الدرجات:</b>${stages}${isAdmin()?'<span class="muted">اضغط على المرحلة لقفلها أو فتحها</span>':''}</div>
+  <div class="card gpick">
+    <div class="gstep"><b><i>١</i>الصف</b><div class="pick">${DB.classes.map(c=>`<button data-pc="${c.id}" class="${c.id===ST.cls?'on':''}">${esc(c.name)}</button>`).join('')}</div></div>
+    ${byStu ? `<div class="gstep"><b><i>٢</i>الطالب</b><div class="gstu"><select id="fStu" class="combo">${list.map(x=>opt(x.id, `${seq[x.id]}. ${x.name}${ST.sec?'':' ('+x.section+')'}`, ST.gst)).join('')}</select>
+        <button class="b s" id="gPrev" ${!stu||list.indexOf(stu)===0?'disabled':''} title="الطالب السابق (Page Up)">→ السابق</button><button class="b s" id="gNext" ${!stu||list.indexOf(stu)===list.length-1?'disabled':''} title="الطالب التالي (Page Down)">التالي ←</button>
+        <button class="b g sm" data-gm="subj">رجوع إلى الإدخال حسب المادة</button></div></div>`
+      : `<div class="gstep"><b><i>٢</i>المادة</b><div class="pick">${subsAll.map(x=>`<button data-ps="${x.id}" class="${x.id===sid?'on':''}">${esc(x.name)}${subjDone(x)?'<span class="dn" title="اكتمل إدخال هذه الدرجة">✓</span>':''}</button>`).join('')}</div></div>`}
+    <div class="gstep"><b><i>٣</i>الشعبة</b><div class="pick">${['',...secs].map(x=>`<button data-sg="${esc(x)}" class="${ST.sec===x?'on':''}">${x?esc(x):'كل الشعب'}</button>`).join('')}</div></div>
+    <div class="gstep"><b><i>٤</i>الدرجة</b><div class="gfoc"><div class="pick foc">${FOCI.map(([k,t])=>`<button data-fc="${k}" class="${foc===k?'on':''}${k==='all'?' all':''}">${t}${k!=='all'&&k!=='sec'&&stDone(k)?'<span class="dn">✓</span>':''}</button>`).join('')}</div>
+      ${prog ? `<div class="prog gctx"><div class="pgs">${prog}</div></div>` : ''}</div></div>
+  </div>
+  ${focLocked ? `<div class="hint warn">${ico('lock','ico')}<span>هذه الدرجة <b>مقفلة</b>: يمكن رؤيتها ولا يمكن تعديلها.${isAdmin()?' لفتحها: «أدوات أخرى» ← «قفل المراحل وفتحها».':' لفتحها راجع مدير البرنامج.'}</span></div>`
+    : (sid && list.length ? `<div class="hint">${ico('info','ico')}<span>اكتب الدرجة ثم اضغط <kbd>Enter</kbd> للانتقال إلى الطالب التالي. <b>كل درجة تُحفظ تلقائياً</b>، ولا حاجة لزر حفظ.</span></div>` : '')}
+  ${isAdmin() && ST.gLocks ? `<div class="stages"><b>مراحل الدرجات:</b>${stages}<span class="muted">اضغط على المرحلة لقفلها أو فتحها</span><button class="b g sm" id="gLocksX">إخفاء</button></div>` : ''}
   ${!sid ? '<div class="card empty">لا توجد مواد لهذا الصف. حدّدها من الإعدادات ← الصفوف.</div>' :
     !list.length ? '<div class="card empty">لا يوجد طلبة في هذه الشعبة.</div>' :
   `${byStu ? `<div class="card gsum" id="gSum">${stuSummary(stu, cls, seq)}</div>` : ''}<div class="gwrap ${byStu?'gby':''}"><table class="grid"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>
-  <div class="glegend"><b>دليل الخانات:</b>
+  <details class="more glegend-d"><summary>ما معنى ألوان الخانات؟</summary><div class="glegend">
     <span><i class="lg in">84</i> إدخال</span><span><i class="lg cc">81</i> محسوب</span><span><i class="lg lk">94</i> مقفل</span>
     <span><i class="lg in lo">41</i> دون ${pm}</span><span><i class="lg ex">معفى</i> معفى من الامتحان</span>
     <span><i class="lg need"></i> مطلوب للدور الثاني</span><span><i class="lg na">—</i> غير مطلوب</span>
     ${pool?`<span><b class="qok" style="color:var(--ok)">50</b> <s class="qraw">49</s> بعد القرار · تُضاف درجات القرار تلقائياً (${pool} لكل طالب) بعد اكتمال الدرجات النهائية لكل المواد</span>`:''}
     ${min?'<span><b>صف وزاري:</b> يُحتسب معدل السعي السنوي فقط.</span>':''}
-  </div>`}`;
-  $('#gHelp').onclick = ()=>ask({title:'طريقة الاحتساب وإدخال الدرجات', cancel:null, ok:'إغلاق', wide:true, html:gradesHelp(cls)});
-  $('#xlI') && ($('#xlI').onclick = gradeImportDlg);
-  $('#xlT') && ($('#xlT').onclick = async ()=>{
+  </div></details>`}`;
+  const canXl = !byStu && sid && list.length;
+  $('#gTools').onclick = e=>popMenu(e.currentTarget, [
+    canXl ? {t:'استيراد الدرجات من ملف Excel…', hint:'من سجل المدرس بعد أن يملأه', f:gradeImportDlg} : null,
+    canXl ? {t:'تنزيل نموذج المدرس (Excel)', hint:'ملف يملؤه المدرس بالدرجات ثم يُستورد', f:xlTemplate} : null,
+    {sep:true},
+    byStu ? {t:'الإدخال حسب المادة', hint:'كل طلبة الشعبة لمادة واحدة', f:()=>{ ST.gmode='subj'; keepView(); render(); }}
+          : {t:'الإدخال حسب الطالب', hint:'كل مواد طالب واحد في شاشة واحدة', f:()=>{ ST.gmode='stu'; keepView(); render(); }},
+    isAdmin() ? {t:'قفل المراحل وفتحها', check:!!ST.gLocks, f:()=>{ ST.gLocks=!ST.gLocks; keepView(); render(); }} : null,
+    {sep:true},
+    {t:'طريقة احتساب الدرجات', f:()=>ask({title:'طريقة الاحتساب وإدخال الدرجات', cancel:null, ok:'إغلاق', wide:true, html:gradesHelp(cls)})}].filter(Boolean));
+  $$('[data-pc]').forEach(b=>b.onclick=()=>{ ST.cls=b.dataset.pc; keepView(); render(); });
+  $$('[data-ps]').forEach(b=>b.onclick=()=>{ ST.subj=b.dataset.ps; keepView(); render(); });
+  $$('[data-fc]').forEach(b=>b.onclick=()=>{ ST.gfocus=b.dataset.fc; keepView(); render(); $('.grid input:not([disabled])')?.focus(); });
+  $('#gLocksX') && ($('#gLocksX').onclick = ()=>{ ST.gLocks=false; keepView(); render(); });
+  /* على الشاشات الضيقة: إظهار الاختيار الحالي في كل سطر قابل للتمرير */
+  $$('.gpick .pick button.on').forEach(b=>{ const r=b.parentElement; if (r.scrollWidth>r.clientWidth) r.scrollLeft += b.getBoundingClientRect().left - r.getBoundingClientRect().left - (r.clientWidth-b.offsetWidth)/2; });
+  async function xlTemplate(){
     try { const blob = await teacherTemplateXlsx(cls, subjById(sid), ST.sec);
       downloadBlob(fileSafe(`سجل المدرس - ${subjById(sid).name} - ${cls.name}${ST.sec?' ('+ST.sec+')':''}.xlsx`), blob); toast('تم تنزيل نموذج المدرس'); }
     catch(e){ uiAlert('تعذّر إنشاء الملف: '+e.message); }
-  });
+  }
   $$('[data-sg]').forEach(b=>b.onclick=()=>{ ST.sec=b.dataset.sg; keepView(); render(); });
   $$('[data-gm]').forEach(b=>b.onclick=()=>{ ST.gmode=b.dataset.gm; keepView(); render(); });
   const goStu = d => { const i = list.indexOf(stu)+d; if (i<0 || i>=list.length) return;
@@ -1582,7 +1787,7 @@ function vResults(){
   const sub = `${esc(ST.sec?secLabel(cls,ST.sec):cls.name+' (كل الشعب)')} — ${data.length} طالباً — ${cls.ministerial?'السعي السنوي لكل مادة بعد القرار (صف وزاري)':'الدرجة النهائية لكل مادة بعد القرار والإكمال'}`;
   $('#app').innerHTML = pageHead('النتائج', sub, `<button class="b" id="pr" ${data.length?'':'disabled'}>طباعة</button><button class="b s" id="cv" ${data.length?'':'disabled'}>تصدير Excel</button>`) + `
     <div class="card gctx"><div class="bar">
-      <label>الصف<select id="fCls">${DB.classes.map(c=>opt(c.id,c.name,ST.cls)).join('')}</select></label>
+      ${clsPick()}
       ${secSeg(cls.id)}
       ${cls.ministerial ? '' : `<div class="fl"><span>الترتيب</span>${segHTML('ord', [['name','حسب التسلسل'],['rank','حسب المعدل']], ST.ord||'name')}</div>`}
     </div></div>
@@ -1634,22 +1839,24 @@ function vPrints(){
   const list = studentsOf(ST.cls, ST.sec), n = list.length, dis = n?'':'disabled';
   const where = ST.sec ? secLabel(cls, ST.sec) : cls.name+' (كل الشعب)';
   /* مثل صفحة الإعدادات: قائمة جانبية بالمطبوعات، ولوحة خيارات المطبوع المختار */
-  const PT = [['teacher','سجل المدرس','A4 عمودي'],['central','السجل الوسطي','A4 — هوامش معكوسة'],['card','بطاقة التبليغ','A5'],['second','قوائم الامتحانات','A4 عمودي'],['exempt','قائمة المعفيين','A4 عمودي'],['qarar','سجل القرارات','A4 عمودي'],['results','النتائج النهائية','A4 أفقي'],['reports','التقارير','تحليل إحصائي']];
+  const PT = [['teacher','سجل المدرس','A4 عمودي','أسماء يكتب المدرس أمامها الدرجات'],['central','السجل الوسطي','A4 — هوامش معكوسة','صفحة لكل طالب بكل درجاته'],
+    ['card','بطاقة التبليغ','A5','بطاقة درجات تُسلَّم للطالب'],['second','قوائم الامتحانات','A4 عمودي','من يمتحن، وسجل الشفوي'],['exempt','قائمة المعفيين','A4 عمودي','المعفون من الامتحان النهائي'],
+    ['qarar','سجل القرارات','A4 عمودي','من أُضيفت له درجات القرار'],['results','النتائج النهائية','A4 أفقي','جدول نتائج الصف كاملاً'],['reports','التقارير','تحليل إحصائي','تحليل الدرجات ومقترحات للتحسين']];
   if (!PT.some(t=>t[0]===ST.prTab)) ST.prTab = 'teacher';
   const paper = k => PT.find(t=>t[0]===k)[2];
   const pc = (k, title, desc, body, btns, extra='', needs=true) => `<section class="card stab-p pp ${ST.prTab===k?'on':''}" data-tab="${k}">
       <div class="phd"><span class="hico">${ico(k)}</span><h2>${title}</h2><span class="tag t-pri">${paper(k)}</span></div><p class="muted">${desc}</p>
       ${needs && !n ? '<p class="tag t-warn pempty">لا يوجد طلبة في الصف والشعبة المختارة.</p>' : ''}
       ${body?`<div class="bar">${body}</div>`:''}${extra}<div class="pbtns">${btns}</div></section>`;
-  $('#app').innerHTML = pageHead('المطبوعات', 'الصف والشعبة المختاران هنا يسريان على كل المطبوعات',
-      `<span class="muted">الخط العام: <b style="color:var(--ink)">${esc(pFont())}</b>${fontInstalled(pFont())?'':' <span class="tag t-warn">غير مثبّت على هذا الجهاز</span>'}${Object.keys(DB.settings.pstyle||{}).length?` · <span class="tag t-pri">${Object.keys(DB.settings.pstyle).length} حقل بتنسيق خاص</span>`:''}</span><button class="b" id="pfBtn" style="display:inline-flex;align-items:center;gap:6px">${ico('style')}تنسيق المطبوعات…</button>`) + `
+  $('#app').innerHTML = pageHead('الطباعة', '١) اختر الصف والشعبة ٢) اختر ما تريد طباعته من القائمة ٣) اضغط «طباعة»',
+      (isAdmin() ? `<span class="muted pfinfo">الخط العام: <b style="color:var(--ink)">${esc(pFont())}</b>${fontInstalled(pFont())?'':' <span class="tag t-warn">غير مثبّت على هذا الجهاز</span>'}${Object.keys(DB.settings.pstyle||{}).length?` · <span class="tag t-pri">${Object.keys(DB.settings.pstyle).length} حقل بتنسيق خاص</span>`:''}</span><button class="b s" id="pfBtn" style="display:inline-flex;align-items:center;gap:6px">${ico('style')}شكل المطبوعات…</button>` : '')) + `
     <div class="card gctx"><div class="bar">
-      <label>الصف<select id="fCls">${DB.classes.map(c=>opt(c.id,c.name,ST.cls)).join('')}</select></label>
+      ${clsPick()}
       ${secSeg(cls.id)}
       <span style="flex:1"></span><span class="tag t-pri" style="align-self:center">${n} طالباً — ${esc(where)}</span>
     </div></div>
     <div class="setl">
-    <nav class="card setnav" aria-label="المطبوعات">${PT.map(([k,t,pp])=>`<button data-tab="${k}" class="${ST.prTab===k?'on':''}">${ico(k)}<span>${t}<small>${pp}</small></span></button>`).join('')}</nav>
+    <nav class="card setnav" aria-label="المطبوعات">${PT.map(([k,t,pp,d])=>`<button data-tab="${k}" class="${ST.prTab===k?'on':''}">${ico(k)}<span>${t}<small>${d}</small></span></button>`).join('')}</nav>
     <div class="setc">
       ${pc('teacher','سجل المدرس','يُوزَّع على المدرس ليملأه. لكل شعبة صفحتان، والتسلسل مستمر عبر الشعب.',
         `<label>المادة<select id="trSubj">${opt('*','كل المواد ('+trSubs.length+')',ST.trSubj)}${trSubs.map(x=>opt(x.id,x.name,ST.trSubj)).join('')}</select></label>
@@ -1689,7 +1896,7 @@ function vPrints(){
     </div></div>`;
   bindFilters(); bindSecSeg();
   $$('.setnav [data-tab]').forEach(b=>b.onclick=()=>{ ST.prTab=b.dataset.tab; keepView(); $$('.setnav [data-tab]').forEach(x=>x.classList.toggle('on', x===b)); $$('.stab-p').forEach(p=>p.classList.toggle('on', p.dataset.tab===ST.prTab)); });
-  $('#pfBtn').onclick = styleEditor;
+  $('#pfBtn') && ($('#pfBtn').onclick = styleEditor);
   $('#trSubj').onchange = e=>{ ST.trSubj = e.target.value; keepView(); };
   $('#pTr').onclick = ()=>{
     const subs = ST.trSubj==='*' ? clsSubjects(cls) : [subjById(ST.trSubj)].filter(Boolean);
@@ -3871,7 +4078,7 @@ async function grantBackupDir(){
   } catch(_){}
   SES.bkChecking = false;
 }
-const afterLogin = () => grantBackupDir().then(()=>{ if (['home','settings'].includes(ST.view)) render(); });
+const afterLogin = () => { setTimeout(()=>welcomeDlg(), 400); return grantBackupDir().then(()=>{ if (['home','settings'].includes(ST.view)) render(); }); };
 /* «السماح بالوصول»: يفتح نافذة اختيار المجلد عند المجلد السابق نفسه.
    نافذة الاختيار تظهر دائماً كاملة، واختيار المجلد فيها يمنح الإذن مباشرة،
    بدل نافذة الإذن الصغيرة بجانب شريط العنوان التي قد لا تظهر. */
