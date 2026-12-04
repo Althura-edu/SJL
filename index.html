@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jB2SvL1yJrEflHkeqAVpuCPyROfg7VSI0cTQaJ2SEPk=' 'sha256-KghTEldFdiYolvgTV0/5tzVeYaHC4/mjtqSs+YwpFnE=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jB2SvL1yJrEflHkeqAVpuCPyROfg7VSI0cTQaJ2SEPk=' 'sha256-xw6++mfksnBnchGTKNn9qZfUrjFA6V3ZPIPSIF5k+fY=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5d8c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -837,6 +837,9 @@ body.gated #gate::before{content:"";position:absolute;inset:0;opacity:.07;pointe
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{header.top .tbar{border:0}}
 
+.disf{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px}.disf legend{font-weight:700;color:var(--navy);padding:0 6px}
+.dis-subs{display:flex;flex-wrap:wrap;gap:4px 16px}.dis-subs .chk{font-weight:500}
+input.disx::placeholder{color:#475569;font-weight:700;opacity:1}
 /* ================= المطبوعات: لا لون خلفية في أي مطبوع (طلب المدير) =================
    الألوان تبقى في النص والخطوط فقط؛ الخط القطري للدرجة قبل القرار (s.lt50) خط وليس خلفية */
 @media print{html,body{background:#fff!important}}
@@ -2128,7 +2131,7 @@ function seed(){
   return {
     version:VERSION,
     settings:{school:'الذرى للمتميزين', type:'ثانوية', gender:'للبنين', directorate:'', principal:'محمد نعمة حمود',
-              year:'2025 – 2026', passMark:50, maxCompl:3, secondMode:'avg', sortMode:'order', qarar:{base:5, extras:[]}, exempt:{on:true, indiv:90, avg:85, min:75}, logo:DEFAULT_LOGO},
+              year:'2025 – 2026', passMark:50, maxCompl:3, secondMode:'avg', sortMode:'order', qarar:{base:5, extras:[]}, exempt:{on:true, indiv:90, avg:85, min:75}, stay:{kind:'mm', mm:75, mt:80}, logo:DEFAULT_LOGO},
     sections:['أ','ب','ج'],
     subjects: SUBJ_SEED.map(([id,name])=>({id,name,counts:true})),
     classes:[
@@ -2162,6 +2165,8 @@ function sanitizeDB(d){
   if (st.minFailMax!=null) st.minFailMax = N(st.minFailMax, 3, 0, 20);
   const ex = st.exempt = (st.exempt && typeof st.exempt==='object') ? st.exempt : {...b.exempt};
   ex.on = !!ex.on; ex.indiv = N(ex.indiv, 90, 0, 100); ex.avg = N(ex.avg, 85, 0, 100); ex.min = N(ex.min, 75, 0, 100);
+  const sy = st.stay = (st.stay && typeof st.stay==='object') ? st.stay : {kind:/المتفوقين/.test(String(st.school||''))?'mt':'mm', mm:75, mt:80};
+  if (!['mm','mt'].includes(sy.kind)) sy.kind = 'mm'; sy.mm = N(sy.mm, 75, 0, 100); sy.mt = N(sy.mt, 80, 0, 100);
   [st.qarar, st.qararMin].forEach(Q=>{ if (!Q) return; Q.base = N(Q.base, 0, 0, 100);
     Q.extras = (Array.isArray(Q.extras) ? Q.extras : []).filter(e=>e && typeof e==='object').map(e=>({...e, value:N(e.value, 0, 0, 100), label:S(e.label)})); });
   if (st.logo && !SAFE_IMG.test(String(st.logo))) st.logo = DEFAULT_LOGO;
@@ -2185,6 +2190,8 @@ function sanitizeDB(d){
     if (x.order!=null && !Number.isFinite(Number(x.order))) x.order = null; x.archived = !!x.archived; x.absFail = !!x.absFail;
     /* سنوات الرسوب في الصف الحالي، وسجل الأعوام السابقة (من الترحيل) */
     if (x.rep!=null){ const r = Math.round(Number(x.rep)); if (Number.isFinite(r) && r>0) x.rep = Math.min(9, r); else delete x.rep; }
+    if (x.dis!=null){ const D = x.dis && typeof x.dis==='object' ? x.dis : {}; const subs = Array.isArray(D.subs) ? [...new Set(D.subs.filter(OKID))].slice(0,40) : [];
+      if (subs.length) x.dis = {subs, why:S(D.why).slice(0,200), ref:S(D.ref).slice(0,120)}; else delete x.dis; }
     if (x.hist!=null) x.hist = Array.isArray(x.hist) ? x.hist.filter(h=>h && typeof h==='object').slice(-20).map(h=>({y:S(h.y), c:S(h.c), r:S(h.r)})) : []; });
   (d.classes||[]).forEach(c=>{ c.name = S(c.name); c.short = S(c.short); c.ministerial = !!c.ministerial;
     c.subjects = Array.isArray(c.subjects) ? c.subjects.map(S) : []; if (c.sections) c.sections = Array.isArray(c.sections) ? c.sections.map(S) : []; });
@@ -2244,6 +2251,8 @@ function migrate(d){
   /* الصف المنتهي (الوزاري): يؤهَّل الطالب إذا لم تزد مواده الراسبة بعد القرار على هذا العدد */
   if (d.settings.minFailMax==null) d.settings.minFailMax = 3;
   if (!d.settings.exempt) d.settings.exempt = {on:true, indiv:90, avg:85, min:75};
+  /* معدل البقاء في مدارس المتميزين والمتفوقين: يتغير كل عام */
+  if (!d.settings.stay) d.settings.stay = {kind:/المتفوقين/.test(String(d.settings.school||''))?'mt':'mm', mm:75, mt:80};
   if (!d.settings.idleMin) d.settings.idleMin = 15;
   d.users = Array.isArray(d.users) ? d.users : [];
   d.audit = Array.isArray(d.audit) ? d.audit : [];
@@ -2329,7 +2338,11 @@ const TR2 = x => Math.floor(x*100 + 1e-7) / 100;
 /* المادة الاختيارية/البديلة (مثل «الأخلاقية» بدل «الإسلامية»): إن لم تُدخل للطالب أي درجة فيها فهو لا يدرسها،
    فلا تدخل في نتيجته ولا في مجموعه ولا تُطبع في بطاقته وصفحته */
 const hasAnyGrade = g => !!g && ['a1','mid','a2','fin','sec'].some(k=>g[k]!=null && g[k]!=='');
-const takes = (stId, s) => !s.optional || hasAnyGrade(DB.grades[stId]?.[s.id]);
+/* ذوو الهمم: مواد أعفي منها الطالب بكتاب لجنة طبية (st.dis.subs). لا تدخل في حسابه إطلاقاً: المجموع والمعدل على المواد الباقية،
+   وتظهر في بطاقة التبليغ والسجلات بكلمة «معفى». الفهرس يُبنى مرة لكل ملف ويُصفَّر عند تعديل الطالب. */
+let DISIX = null, DISDB = null;
+const disEx = (stId, sid) => { if (!DB) return false; if (DISDB!==DB || !DISIX){ DISIX = new Map(); DISDB = DB; for (const x of DB.students) if (x.dis?.subs?.length) DISIX.set(x.id, new Set(x.dis.subs)); } return !!DISIX.get(stId)?.has(sid); };
+const takes = (stId, s) => !disEx(stId, s?.id) && (!s.optional || hasAnyGrade(DB.grades[stId]?.[s.id]));
 /* لكل فئة درجات قرارها: الصفوف غير المنتهية (qarar) والصفوف المنتهية/الوزارية (qararMin) */
 const qSet = min => (min ? DB.settings.qararMin : DB.settings.qarar) || {base:0, extras:[]};
 const qPoolOf = min => { const Q = qSet(min); return (Number(Q.base)||0) + (Q.extras||[]).reduce((a,e)=>a+(Number(e.value)||0),0); };
@@ -2447,7 +2460,7 @@ function studentResult_(st){
   if (!cls) return {rows:[], avg:null, result:'—', kind:'mut', r1:'', r2:''};
   const ge = genExOf(st.id, cls);
   const QQ = qararOf(st.id, cls, ge.ok), se = secEligible(st.id, cls, ge.ok, QQ), gOf = sid => se ? DB.grades[st.id]?.[sid] : noSec(DB.grades[st.id]?.[sid]);
-  const rows = clsSubjects(cls).map(s => ({sid:s.id, name:s.name, skip:!takes(st.id, s), counts:s.counts!==false && takes(st.id, s), c: calc(gOf(s.id), cls, ge.ok, QQ[s.id]?.q1||0, QQ[s.id]?.q2||0)}));
+  const rows = clsSubjects(cls).map(s => ({sid:s.id, name:s.name, dis:disEx(st.id, s.id), skip:!takes(st.id, s), counts:s.counts!==false && takes(st.id, s), c: calc(gOf(s.id), cls, ge.ok, QQ[s.id]?.q1||0, QQ[s.id]?.q2||0)}));
   const byQ1 = rows.filter(r=>r.counts && r.c.final!=null && r.c.final<PM() && r.c.finalQ>=PM()).map(r=>r.name);
   const byQ2 = rows.filter(r=>r.counts && r.c.final2!=null && r.c.final2<PM() && r.c.final2Q>=PM()).map(r=>r.name);
   const counted = rows.filter(r => r.counts);
@@ -2890,7 +2903,7 @@ function vStudents(){
       ${list.map(s=>`<tr data-id="${s.id}" class="${s.archived?'arch':''}">
         ${canDrag?`<td class="dhc">${s.archived?'':`<span class="dh" draggable="true" title="اسحب لتغيير ترتيب الطالب داخل شعبته">⋮⋮</span>`}</td>`:''}
         <td class="muted">${s.archived?'—':(seqs[s.id]||'')}</td>
-        <td class="n">${esc(s.name)}${s.archived?' <span class="tag t-mut">مؤرشف</span>':''}${s.absFail?' <span class="tag t-bad">راسب بالغياب</span>':''}${s.rep?` <span class="tag t-warn" title="رسب في هذا الصف ${failTxt(s.rep)}">معيد</span>`:''}</td>
+        <td class="n">${esc(s.name)}${s.archived?' <span class="tag t-mut">مؤرشف</span>':''}${s.absFail?' <span class="tag t-bad">راسب بالغياب</span>':''}${s.dis?.subs?.length?` <span class="tag t-pri" title="معفى من: ${esc(s.dis.subs.map(id=>subjById(id)?.name).filter(Boolean).join('، '))}">ذوو الهمم</span>`:''}${s.rep?` <span class="tag t-warn" title="رسب في هذا الصف ${failTxt(s.rep)}">معيد</span>`:''}</td>
         ${cls?'':`<td>${esc(clsById(s.classId)?.name||'—')}</td>`}<td>${esc(s.section)}</td>
         ${cols.map(([k])=>`<td>${esc(s[k])}</td>`).join('')}
         <td class="nt">${esc(s.notes)}</td>
@@ -2962,9 +2975,12 @@ function openDlg(html, onOk, okText='حفظ'){
   d.querySelector('input,select,textarea')?.focus();
   // ربط قائمة الشعب بالصف المختار
   const cs=d.querySelector('select[name=classId]'), ss=d.querySelector('select[name=section]');
-  if (cs && ss) cs.addEventListener('change', ()=>{ const cur=ss.value; ss.innerHTML = secsOf(cs.value).map(x=>opt(x,x,cur)).join(''); });
+  if (cs && ss) cs.addEventListener('change', ()=>{ const cur=ss.value; ss.innerHTML = secsOf(cs.value).map(x=>opt(x,x,cur)).join('');
+    const ds = d.querySelector('#disSubs'); if (ds) ds.innerHTML = disChecks(cs.value, [...ds.querySelectorAll('input:checked')].map(i=>i.value)); });
 }
 
+function disChecks(cid, sel){ const S = new Set(sel||[]); const L = clsSubjects(clsById(cid));
+  return L.length ? L.map(x=>`<label class="chk"><input type="checkbox" name="disSub" value="${esc(x.id)}" ${S.has(x.id)?'checked':''}> ${esc(x.name)}</label>`).join('') : '<span class="muted">لا توجد مواد لهذا الصف.</span>'; }
 function studentForm(s){
   const n=!s; s = s || {classId:ST.cls||DB.classes[0]?.id, section:ST.sec||secsOf(ST.cls||DB.classes[0]?.id)[0]};
   openDlg(`<h2>${n?'إضافة طالب':'تعديل بيانات الطالب'}</h2><div class="fg">
@@ -2980,6 +2996,11 @@ function studentForm(s){
     <label>الرسوب في هذا الصف (للترحيل)<select name="rep">${[...Array(Math.max(4, (Number(s.rep)||0)+1)).keys()].map(k=>opt(k, k ? 'رسب فيه '+failTxt(k)+(k===1?' (معيد)':'') : 'لم يرسب فيه', Number(s.rep)||0)).join('')}</select></label>
     <label class="full">العنوان<input name="address" value="${esc(s.address)}"></label>
     <label class="full">الملاحظات (تظهر في الفهرس وسجل المدرس، مثل: استضافة / م. المخيم)<input name="notes" value="${esc(s.notes)}"></label>
+    ${isAdmin() ? `<fieldset class="full disf"><legend>ذوو الهمم: الإعفاء من مواد بكتاب لجنة طبية</legend>
+      <p class="muted" style="margin:0 0 6px">المادة المعفاة لا تدخل في المجموع ولا المعدل (يُحسبان على المواد الباقية)، ولا في الإعفاء العام ولا القرار ولا قوائم الامتحانات، وتظهر في بطاقة التبليغ والسجلات بكلمة «معفى».</p>
+      <div class="dis-subs" id="disSubs">${disChecks(s.classId, s.dis?.subs)}</div>
+      <div class="fg" style="margin-top:6px"><label>نوع الحالة<input name="disWhy" value="${esc(s.dis?.why)}" placeholder="مثل: إعاقة حركية، كفيف"></label>
+      <label>رقم كتاب اللجنة الطبية وتاريخه<input name="disRef" value="${esc(s.dis?.ref)}"></label></div></fieldset>` : ''}
     ${Array.isArray(s.hist) && s.hist.length ? `<div class="full sthist"><b>الأعوام السابقة في القسطاس</b>${s.hist.slice().reverse().map(h=>`<span>${esc(h.y)}: ${esc(h.c)} — ${esc(h.r)}</span>`).join('')}</div>` : ''}</div>`,
   async fd=>{
     const name = normName(fd.get('name'));
@@ -2990,6 +3011,12 @@ function studentForm(s){
     Object.assign(s, {name, classId:fd.get('classId'), section:fd.get('section'), num:g('num'), mobile:g('mobile'),
       behavior:g('behavior'), attendance:g('attendance'), absences:g('absences'), absFail:fd.get('absFail')==='on', address:g('address'), notes:g('notes')});
     { const r = Math.min(9, Math.max(0, Math.round(Number(fd.get('rep'))||0))); if (r) s.rep = r; else delete s.rep; }
+    if (isAdmin()){ const valid = new Set(clsSubjects(clsById(s.classId)).map(x=>x.id)), subs = fd.getAll('disSub').filter(id=>valid.has(id));
+      const old = s.dis ? JSON.stringify(s.dis) : '';
+      if (subs.length) s.dis = {subs, why:g('disWhy'), ref:g('disRef')}; else delete s.dis;
+      const nw = s.dis ? JSON.stringify(s.dis) : '';
+      if (!n && old!==nw) audit('ذوو الهمم', {sn:s.name, cl:clsById(s.classId)?.name, d: s.dis ? 'معفى من: '+subs.map(id=>subjById(id)?.name).join('، ')+(s.dis.ref?' — '+s.dis.ref:'') : 'إلغاء الإعفاء من المواد'});
+      DISIX = null; }
     if (!n && (before.classId!==s.classId || before.section!==s.section)) s.order = nextOrder();
     if (n){ s.id=uid(); s.archived=false; s.order=nextOrder(); DB.students.push(s); audit('إضافة طالب', {sn:s.name, cl:clsById(s.classId)?.name, sec:s.section}); }
     else {
@@ -3112,11 +3139,11 @@ function vGrades(){
     return `<button class="stg ${on?'on':''}" data-lk="${k}" ${isAdmin()?'':'disabled'} title="${isAdmin()?(on?'اضغط لفتح القفل':'اضغط لقفل هذه المرحلة'):'القفل والفتح للمدير فقط'}">${t}<span>· ${on?'مقفل':'مفتوح'}</span></button>`; }).join('');
   const head1 = `<tr class="h1"><th rowspan="2" class="sk1">ت</th><th rowspan="2" class="sk2 nm">${byStu?'المادة':'اسم الطالب'}</th>${ST.sec||byStu?'':'<th rowspan="2">ش</th>'}${GROUPS.map(([g,n],i)=>`<th colspan="${n}" class="grp g${i%2}">${g}</th>`).join('')}<th rowspan="2">النتيجة</th>${byStu?'':'<th rowspan="2">ملاحظات</th>'}</tr>`;
   const head2 = `<tr class="h2">${F.map(k=>`<th class="${CALC[k]?'cc':''}">${LBL[k]}${CALC[k]?'':lockTag(k)}</th>`).join('')}</tr>`;
-  const cell = (k, g, r) => CALC[k] ? `<td class="c" data-c="${k}"></td>` : `<td><input data-f="${k}" data-r="${r}" inputmode="numeric" maxlength="3" value="${esc(g[k])}" ${canEdit(cls.id,k)?'':'disabled data-lock="1" class="lockd"'}></td>`;
+  const cell = (k, g, r, dx) => CALC[k] ? `<td class="c" data-c="${k}"></td>` : `<td><input data-f="${k}" data-r="${r}" inputmode="numeric" maxlength="3" value="${esc(g[k])}" ${dx?'disabled data-lock="1" class="lockd disx" placeholder="معفى" title="معفى من هذه المادة (ذوو الهمم)"':canEdit(cls.id,k)?'':'disabled data-lock="1" class="lockd"'}></td>`;
   const body = byStu ? (!stu ? '' : subsAll.map((x,i)=>{ const g=DB.grades[stu.id]?.[x.id]||{};
-      return `<tr data-st="${stu.id}" data-sid="${x.id}" class="${takes(stu.id,x)?'':'nt-take'}"><td class="sk1">${i+1}</td><td class="n sk2">${esc(x.name)}${x.optional?' <span class="tag t-mut sm-tag">اختيارية</span>':''}${x.counts===false?' <span class="tag t-mut sm-tag">لا تدخل في النجاح</span>':''}</td>${F.map(k=>cell(k,g,i)).join('')}<td data-c="res" class="rs"></td></tr>`; }).join(''))
+      return `<tr data-st="${stu.id}" data-sid="${x.id}" class="${takes(stu.id,x)?'':'nt-take'}"><td class="sk1">${i+1}</td><td class="n sk2">${esc(x.name)}${x.optional?' <span class="tag t-mut sm-tag">اختيارية</span>':''}${x.counts===false?' <span class="tag t-mut sm-tag">لا تدخل في النجاح</span>':''}</td>${F.map(k=>cell(k,g,i,disEx(stu.id,x.id))).join('')}<td data-c="res" class="rs"></td></tr>`; }).join(''))
     : list.map((s,i)=>{ const g=DB.grades[s.id]?.[sid]||{}; return `<tr data-st="${s.id}"><td class="sk1">${seq[s.id]}</td><td class="n sk2">${esc(s.name)}</td>${ST.sec?'':`<td>${esc(s.section)}</td>`}${
-    F.map(k=> CALC[k] ? `<td class="c" data-c="${k}"></td>` : `<td><input data-f="${k}" data-r="${i}" inputmode="numeric" maxlength="3" value="${esc(g[k])}" ${canEdit(cls.id,k)?'':'disabled data-lock="1" class="lockd"'}></td>`).join('')
+    F.map(k=> CALC[k] ? `<td class="c" data-c="${k}"></td>` : `<td><input data-f="${k}" data-r="${i}" inputmode="numeric" maxlength="3" value="${esc(g[k])}" ${disEx(s.id, sid)?'disabled data-lock="1" class="lockd disx" placeholder="معفى" title="معفى من هذه المادة (ذوو الهمم)"':canEdit(cls.id,k)?'':'disabled data-lock="1" class="lockd"'}></td>`).join('')
     }<td data-c="res" class="rs"></td><td class="muted nt">${esc(s.notes)}</td></tr>`; }).join('');
   $('#app').innerHTML = `
   <div class="ghead">
@@ -3271,6 +3298,7 @@ function stuSummary(stu, cls, seq){
 }
 function gradeRowResult(stId, sid, cls, c){
   const st = DB.students.find(s=>s.id===stId); if (!st) return resChip('');
+  if (disEx(stId, sid)) return resChip('معفى', 'معفى من هذه المادة (ذوو الهمم)'+(st.dis?.ref?' — '+st.dis.ref:''));
   if (st.absFail) return resChip('راسب بالغياب');
   const ge = genExOf(stId, cls);
   const miss = clsSubjects(cls).filter(x=>x.counts!==false && takes(stId, x))
@@ -3362,6 +3390,7 @@ function resultsGrid(subs, data, seq, cls){
   return `<div class="gwrap"><table class="grid rgrid"><thead><tr class="h1"><th class="sk1">ت</th><th class="sk2 nm">اسم الطالب</th>${ST.sec?'':'<th>ش</th>'}${subs.map(s=>`<th class="sbj">${esc(s.name)}${s.counts===false?' *':''}</th>`).join('')}${ex?'<th class="sbj">معدل السعي العام</th>':''}${av?'<th class="cc">المعدل</th>':''}<th>النتيجة</th>${av?'<th>الترتيب</th>':''}</tr></thead><tbody>
   ${sortRes(data).map(x=>`<tr><td class="sk1">${seq[x.s.id]}</td><td class="n sk2">${esc(x.s.name)}</td>${ST.sec?'':`<td>${esc(x.s.section)}</td>`}${x.r.rows.map(r=>{
       const v = r.c.eff, raw = r.c.rawEff;
+      if (r.dis) return '<td class="nil" title="معفى من المادة (ذوو الهمم)">معفى</td>';
       if (r.skip) return '<td class="nil" title="لا يدرس هذه المادة">·</td>';
       if (v==null) return '<td class="nil">—</td>';
       if (r.c.exempt) return `<td title="معفى من الامتحان النهائي (${r.c.exType})"><span class="exd">${v}</span></td>`;
@@ -3381,7 +3410,7 @@ function exportResults(cls){
   const subs = clsSubjects(cls), data = ranks(studentsOf(cls.id, ST.sec)), seq = seqMap(cls.id);
   const av = !cls.ministerial;
   csv(`نتائج ${cls.name} ${ST.sec}`, ['ت','الاسم','الشعبة',...subs.map(s=>s.name),...(av?['المعدل']:[]),'النتيجة',...(av?['الترتيب حسب المعدل']:[])],
-     sortRes(data).map(x=>[seq[x.s.id], x.s.name, x.s.section, ...x.r.rows.map(r=>r.c.eff??''), ...(av?[x.r.avg??'']:[]), x.r.result, ...(av?[x.rank??'']:[])]));
+     sortRes(data).map(x=>[seq[x.s.id], x.s.name, x.s.section, ...x.r.rows.map(r=>r.dis?'معفى':(r.c.eff??'')), ...(av?[x.r.avg??'']:[]), x.r.result, ...(av?[x.rank??'']:[])]));
   toast('تم تصدير النتائج');
 }
 
@@ -3439,7 +3468,7 @@ function vPrints(){
         `<label>الفئة<select id="qrCat">${opt('n','الصفوف غير المنتهية', cls.ministerial?'m':'n')}${opt('m','الصفوف المنتهية (الوزارية)', cls.ministerial?'m':'n')}</select></label>
          <label>الدور<select id="qrRnd" ${cls.ministerial?'disabled':''}>${opt(1,'الدور الأول')}${opt(2,'الدور الثاني')}</select></label>
          <label>النطاق<select id="qrScope">${opt('all','كل صفوف الفئة')}${opt('cls','الصف المختار فقط')}</select></label>`,
-        `<button class="b" id="pQ">طباعة</button><button class="b s" id="xQ">تصدير Excel</button>`, '', false)}
+        `<button class="b" id="pQ">طباعة</button><button class="b s" id="xQ">تصدير Excel</button><button class="b s" id="pStay" title="الصفوف غير المنتهية فقط؛ النطاق من «النطاق»">من لم يحقق معدل البقاء</button>`, '', false)}
       ${pc('results','النتائج النهائية','جدول النتائج لكل المواد مع المعدل والنتيجة والترتيب، بورق أفقي.', '',
         `<button class="b" id="pRes" ${dis}>طباعة</button><button class="b s" id="xRes" ${dis}>تصدير Excel</button>`)}
       ${pc('reports','التقارير الإحصائية التربوية','تحليل درجات المواد لكل فترة: الإحصاء الوصفي والتوزيع ومقارنة الشعب والتغير عن الفترة السابقة واتساق التقويم مع الامتحان، ثم استنتاجات ومقترحات علاجية، وتغذية راجعة لكل مدرس، ومقترحات للإدارة وللعام القادم.',
@@ -3489,6 +3518,9 @@ function vPrints(){
     return {min, round, L: qararReg(min, round, only ? cls : null)}; };
   $('#qrCat').onchange = e=>{ $('#qrRnd').disabled = e.target.value==='m'; };
   $('#pQ').onclick = ()=>{ const a=qrArgs(); if (a) printDoc(QREG_CSS + qararRegHTML(a.L, a.min, a.round)); };
+  $('#pStay').onclick = ()=>{ const only = $('#qrScope').value==='cls';
+    if (only && cls.ministerial) return uiAlert(`معدل البقاء للصفوف غير المنتهية فقط، و${cls.name} صف منتهٍ. اختر صفاً آخر أو «كل صفوف الفئة».`);
+    const D = stayList(only ? cls : null, ST.sec); printDoc(QREG_CSS + stayHTML(D, only ? cls : null, ST.sec)); };
   $('#xQ').onclick = ()=>{ const a=qrArgs(); if (!a) return; let t=0;
     csv(`${qararRegTitle(a.min)}${a.min?'':' - الدور '+(a.round===1?'الأول':'الثاني')}`, ['ت','التسلسل في السجل الوسطي','اسم الطالب','الصف والشعبة','الدرس','الدرجة قبل القرار','مقدار القرار','المتبقي من القرار','النتيجة بعد القرار'],
       a.L.flatMap(x=>{ t++; return x.got.map((g,i)=>[i?'':t, i?'':x.seq, i?'':x.s.name, i?'':`${x.cls.short||x.cls.name} ${x.s.section||''}`, g.name, g.before??'', g.q, g.left, i?'':x.res]); })); toast('تم التصدير'); };
@@ -3991,6 +4023,7 @@ function oralStudents(cls, s, ex, sec){
   if (cls.ministerial && ex!=='mid') return [];
   let L = studentsOf(cls.id, sec);
   /* المادة الاختيارية: قبل إدخال أي درجة لا يُعرف من يدرسها، فيُدرج الجميع */
+  L = L.filter(st=>!disEx(st.id, s.id));   /* ذوو الهمم: المعفى من المادة لا يُمتحن فيها */
   if (s.optional && L.some(st=>takes(st.id, s))) L = L.filter(st=>takes(st.id, s));
   if (ex==='fin') L = L.filter(st=>!rIsEx(st, s, cls, genExOf(st.id, cls).ok));
   if (ex==='r2'){ const ids = new Set(secondRoundData(cls, sec).out.filter(x=>x.subs.some(y=>y.sid===s.id)).map(x=>x.s.id)); L = L.filter(st=>ids.has(st.id)); }
@@ -4371,6 +4404,13 @@ async function fontDlg(){
   if (f!==cur){ DB.settings.printFont = f; audit('الإعدادات', {d:'خط المطبوعات: '+cur+' ← '+f}); save(); render(); toast('خط المطبوعات: '+f); }
 }
 
+/* كتابة الدرجة في المطبوعات والسجلات (حسب التعليمات): من 0 إلى 10 كتابةً (صفر، واحد…)، ومن 11 إلى 19 مع علامة %،
+   وما عداها بالأرقام. للعرض فقط: الحساب والشاشة وملفات Excel بالأرقام كما هي. */
+const NUMW = ['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
+const GW = v => { if (v==null || v==='') return ''; const n = Number(v);
+  if (Number.isInteger(n) && n>=0 && n<=10) return NUMW[n];
+  if (Number.isInteger(n) && n>=11 && n<=19) return AR(n)+'%';
+  return AR(v); };
 /* عرض الدرجة قبل القرار مشطوبة ثم بعده */
 /* الدرجة الأقل من درجة النجاح باللون الأحمر */
 const red = (v, fmt=(x=>x)) => v==null||v==='' ? '' : (Number(v) < PM() ? `<span class="lt50">${fmt(v)}</span>` : fmt(v));
@@ -4380,7 +4420,7 @@ function resultsTable(subs, data, key, seq){
   const pm=PM(), av = !clsById(ST.cls)?.ministerial;
   return `<table><thead><tr><th>ت</th><th>الاسم</th>${ST.sec?'':'<th>ش</th>'}${subs.map(s=>`<th>${esc(s.name)}${s.counts===false?' *':''}</th>`).join('')}${exOn(clsById(ST.cls))?'<th>معدل السعي العام</th>':''}${av?'<th>المعدل</th>':''}<th>النتيجة</th>${av?'<th>الترتيب</th>':''}</tr></thead><tbody>
   ${sortRes(data).map(x=>`<tr><td>${seq[x.s.id]}</td><td class="n">${esc(x.s.name)}</td>${ST.sec?'':`<td>${esc(x.s.section)}</td>`}
-    ${x.r.rows.map(r=>{ const v=r.c[key]; return `<td class="${v!=null&&v<pm?'fail':''}" ${r.c.exempt?'style="background:#e9f7ef" title="معفى"':''}>${v==null?'—':qShow(r.c.rawEff, v)}</td>`; }).join('')}
+    ${x.r.rows.map(r=>{ if (r.dis) return '<td>معفى</td>'; const v=r.c[key]; return `<td class="${v!=null&&v<pm?'fail':''}" ${r.c.exempt?'style="background:#e9f7ef" title="معفى"':''}>${v==null?'—':qShow(r.c.rawEff, v, GW)}</td>`; }).join('')}
     ${exOn(clsById(ST.cls))?`<td>${x.r.ge?.avg??'—'}</td>`:''}${av?`<td><b>${x.r.avg??'—'}</b></td>`:''}<td><span class="tag t-${x.r.kind}">${esc(x.r.result)}</span></td>${av?`<td>${x.rank??'—'}</td>`:''}</tr>`).join('')}
   </tbody></table>`;
 }
@@ -4474,10 +4514,10 @@ function cardPage(st, stageIdx){
   const full = !!S.full;
   const val = (c,k) => {
     if (k==='fin' && c.exempt) return '<span style="font-size:10.5px">معفى</span>';
-    if (k==='final') return qShow(c.final, c.finalQ, AR);
-    if (k==='final2') return qShow(c.final2, c.final2Q, AR);
-    if (k==='sai' && min) return qShow(c.sai, c.saiQ, AR);
-    return red(c[k], AR);
+    if (k==='final') return qShow(c.final, c.finalQ, GW);
+    if (k==='final2') return qShow(c.final2, c.final2Q, GW);
+    if (k==='sai' && min) return qShow(c.sai, c.saiQ, GW);
+    return red(c[k], GW);
   };
   const counted = r.rows.filter(x=>x.counts);
   const keyOf = k => k==='final' ? 'finalQ' : k==='final2' ? 'final2Q' : (k==='sai' && min ? 'saiQ' : k);
@@ -4494,7 +4534,7 @@ function cardPage(st, stageIdx){
     if (r.ge?.ok) exNote = `معفى من الامتحان النهائي إعفاءً عاماً (معدل السعي ${r.ge.avg})`;
     else { const ex = r.rows.filter(x=>x.c.exempt).map(x=>x.name); if (ex.length) exNote = 'معفى من الامتحان النهائي في: ' + ex.join('، '); }
   }
-  const nRows = r.rows.filter(x=>!x.skip).length + (full ? 4 : (exNote?1:0));
+  const nRows = r.rows.filter(x=>!x.skip||x.dis).length + (full ? 4 : (exNote?1:0));
   const rh = Math.max(6, Math.min(9.5, ((full ? 112 : 128) / nRows))).toFixed(2);
   const showRes = full && !cls.ministerial;
   const vert = cols.length > 4;
@@ -4504,7 +4544,7 @@ function cardPage(st, stageIdx){
       <div class="l">${logoImg()}</div></div>
     <div class="a5-info"><span>اسم الطالب: <u>${esc(st.name)}</u></span><span>الصف: <u>${esc(secLabel(cls, st.section))}</u></span>${st.num?`<span>رقم القيد: ${esc(AR(st.num))}</span>`:''}</div>
     <table><thead><tr><th style="width:27mm">الدروس</th>${cols.map(k=>`<th>${vert?`<div class="v">${CARD_HEAD[k]}</div>`:CARD_HEAD[k]}</th>`).join('')}${showRes?'<th style="width:21mm">النتيجة</th>':''}</tr></thead><tbody>
-      ${r.rows.filter(x=>!x.skip).map(x=>`<tr><td class="n">${esc(x.name)}</td>${cols.map(k=>`<td class="g">${val(x.c,k)}</td>`).join('')}${showRes?`<td class="res">${perSubjRes(r)?subjResult(x.c, cls):''}</td>`:''}</tr>`).join('')}
+      ${r.rows.filter(x=>!x.skip||x.dis).map(x=> x.dis ? `<tr><td class="n">${esc(x.name)}</td><td class="g" colspan="${cols.length}">معفى</td>${showRes?'<td class="res"></td>':''}</tr>` : `<tr><td class="n">${esc(x.name)}</td>${cols.map(k=>`<td class="g">${val(x.c,k)}</td>`).join('')}${showRes?`<td class="res">${perSubjRes(r)?subjResult(x.c, cls):''}</td>`:''}</tr>`).join('')}
       ${full ? `<tr class="tt"><td class="n">المجموع</td>${cols.map(k=>`<td>${sum(k)}</td>`).join('')}${showRes?'<td class="res"></td>':''}</tr>
                 ${r.single ? '' : `<tr class="tt"><td class="n">المعدل العام</td><td colspan="${cols.length+1}" class="wide" style="font-size:13.5px">${r.avg!=null ? AR(r.avg) : ''}</td></tr>`}` : ''}
       ${exNote ? `<tr class="tt"><td class="n">الإعفاء</td><td colspan="${cols.length}" class="wide">${esc(AR(exNote))}</td></tr>` : ''}
@@ -4604,7 +4644,7 @@ function secondRoundHTML(D, cls){
   const order = clsSubjects(cls).map(x=>x.id).filter(id=>D.bySubj[id]);
   return `<h3 style="margin:6px 0">أولاً: حسب الطالب — العدد ${AR(D.out.length)}</h3>
     <table><thead><tr><th style="width:10mm">ت</th><th style="width:62mm">اسم الطالب</th><th style="width:16mm">الشعبة</th><th style="width:16mm">عدد المواد</th><th>المواد التي سيُمتحن بها (الدرجة النهائية)</th></tr></thead><tbody>
-    ${D.out.map(x=>`<tr><td>${AR(x.seq)}</td><td class="n">${esc(x.s.name)}</td><td>${esc(x.s.section)}</td><td>${AR(x.subs.length)}</td><td class="n" style="text-align:right;white-space:normal">${x.subs.map(y=>esc(y.name)+' ('+AR(y.g)+')').join('، ')}</td></tr>`).join('') || '<tr><td colspan="5">لا يوجد</td></tr>'}</tbody></table>
+    ${D.out.map(x=>`<tr><td>${AR(x.seq)}</td><td class="n">${esc(x.s.name)}</td><td>${esc(x.s.section)}</td><td>${AR(x.subs.length)}</td><td class="n" style="text-align:right;white-space:normal">${x.subs.map(y=>esc(y.name)+' ('+GW(y.g)+')').join('، ')}</td></tr>`).join('') || '<tr><td colspan="5">لا يوجد</td></tr>'}</tbody></table>
     ${order.length ? `<h3 style="margin:14px 0 6px">ثانياً: حسب المادة</h3>
     <table><thead><tr><th style="width:40mm">المادة</th><th style="width:16mm">العدد</th><th>أسماء الطلبة (التسلسل)</th></tr></thead><tbody>
     ${order.map(id=>{ const b=D.bySubj[id]; return `<tr><td class="n">${esc(b.name)}</td><td>${AR(b.list.length)}</td><td class="n" style="text-align:right;white-space:normal">${b.list.map(y=>esc(y.s.name)+' ('+AR(y.seq)+')').join('، ')}</td></tr>`; }).join('')}</tbody></table>` : ''}
@@ -4636,6 +4676,46 @@ function qararReg(min, round, onlyCls){
   });
   return out;
 }
+/* معدل البقاء: مجموع الدرجات النهائية للمواد المحسوبة ÷ عددها، دون تقريب (للصفوف غير المنتهية فقط).
+   لم يحقق البقاء: من معدله أقل من الحد، أو الراسب (ومنه الراسب بالغياب). من لم تكتمل درجاته لا يدخل القائمة. */
+const stayKind = () => DB.settings.stay?.kind==='mt' ? 'mt' : 'mm';
+const stayName = k => k==='mt' ? 'المتفوقين' : 'المتميزين';
+const stayMin = () => Number(DB.settings.stay?.[stayKind()] ?? (stayKind()==='mt' ? 80 : 75));
+function stayAvg(st){
+  const cls = clsById(st.classId); if (!cls || cls.ministerial) return null;
+  const r = studentResult(st);
+  const rows = (r.rows||[]).filter(x=>x.counts);
+  if (!rows.length || rows.some(x=>x.c.eff==null)) return null;
+  return rows.reduce((a,x)=>a+x.c.eff,0)/rows.length;
+}
+function stayList(onlyCls, sec){
+  const min = stayMin(), out = []; let incomplete = 0;
+  (onlyCls ? [onlyCls] : DB.classes.filter(c=>!c.ministerial)).forEach(cls=>{
+    const L = [];
+    studentsOf(cls.id, onlyCls ? sec : '').forEach(s=>{
+      const r = studentResult(s);
+      const a = stayAvg(s);
+      if (s.absFail || r.kind==='bad'){ L.push({s, a}); return; }
+      if (a==null){ incomplete++; return; }
+      if (a < min) L.push({s, a});
+    });
+    if (L.length) out.push({cls, L});
+  });
+  return {groups:out, incomplete, min};
+}
+function stayHTML(D, onlyCls, sec){
+  const yr = AR(String(DB.settings.year).replace(/\s*[–-]\s*/,'-'));
+  const head = `<div class="qr-h"><div class="qr-s">${esc(schoolLine())}</div>
+    <div class="lh qr-t">الطلبة الذين لم يحققوا معدل البقاء للعام الدراسي ${yr}</div>
+    <div class="qr-p">معدل البقاء في مدارس ${stayName(stayKind())}: ${AR(D.min)}${onlyCls ? ` — ${esc(onlyCls.name)}${sec?' ( '+esc(sec)+' )':''}` : ''}</div></div>`;
+  /* قائمة موحّدة لكل المدرسة: تسلسل واحد، والصف والشعبة في عمود */
+  let t = 0;
+  const rows = D.groups.flatMap(g=>g.L.map(({s,a})=>`<tr><td>${AR(++t)}</td><td class="n">${esc(s.name)}</td><td>${a==null ? '—' : AR(TR2(a))}</td><td>${esc(g.cls.short||g.cls.name)} ${esc(s.section||'')}</td></tr>`)).join('');
+  const body = rows ? `<table class="qr st"><thead><tr><th style="width:14mm">ت</th><th>الاسم</th><th style="width:28mm">المعدل</th><th style="width:38mm">الصف والشعبة</th></tr></thead><tbody>${rows}</tbody></table>`
+    : '<p style="text-align:center;font-size:16px;margin:20px 0">جميع الطلبة حققوا معدل البقاء.</p>';
+  const note = D.incomplete ? `<p style="margin-top:8px;font-size:12px">ملاحظة: ${AR(D.incomplete)} طالب لم تكتمل درجاتهم النهائية فلم يدخلوا هذه القائمة.</p>` : '';
+  return `<div class="qreg">${head}${body}${note}<div class="sp-foot"><span></span><div class="sig">${esc(DB.settings.principal)}<br>المدير</div></div></div>`;
+}
 function qararRegTitle(min, round){ return `سجل القرارات للصفوف ${min?'المنتهية':'غير المنتهية'}`; }
 function qararRegHTML(L, min, round){
   const yr = AR(String(DB.settings.year).replace(/\s*[–-]\s*/,'-'));
@@ -4645,7 +4725,7 @@ function qararRegHTML(L, min, round){
   const th = `<thead><tr><th style="width:8mm">ت</th><th style="width:17mm">التسلسل في السجل الوسطي</th><th>اسم الطالب</th><th style="width:20mm">الصف والشعبة</th><th style="width:27mm">الدرس ${min?'الذي أُضيف له القرار':'المكمل به'}</th><th style="width:15mm">الدرجة قبل القرار</th><th style="width:14mm">مقدار القرار</th><th style="width:15mm">المتبقي من القرار</th><th style="width:19mm">النتيجة بعد القرار</th></tr></thead>`;
   let t = 0;
   const body = L.map(x=>{ t++; const n = x.got.length, rs = n>1 ? ` rowspan="${n}"` : '';
-    return x.got.map((g,i)=>`<tr>${i===0 ? `<td${rs}>${AR(t)}</td><td${rs}>${AR(x.seq)}</td><td class="n"${rs}>${esc(x.s.name)}</td><td${rs}>${esc(x.cls.short||x.cls.name)} ${esc(x.s.section||'')}</td>` : ''}<td class="sb">${esc(g.name)}</td><td>${AR(g.before??'')}</td><td>${AR(g.q)}</td><td>${AR(g.left)}</td>${i===0 ? `<td class="rs"${rs}>${x.res}</td>` : ''}</tr>`).join(''); }).join('');
+    return x.got.map((g,i)=>`<tr>${i===0 ? `<td${rs}>${AR(t)}</td><td${rs}>${AR(x.seq)}</td><td class="n"${rs}>${esc(x.s.name)}</td><td${rs}>${esc(x.cls.short||x.cls.name)} ${esc(x.s.section||'')}</td>` : ''}<td class="sb">${esc(g.name)}</td><td>${GW(g.before)}</td><td>${AR(g.q)}</td><td>${AR(g.left)}</td>${i===0 ? `<td class="rs"${rs}>${x.res}</td>` : ''}</tr>`).join(''); }).join('');
   return `<div class="qreg">${head}<table class="qr">${th}<tbody>${body || '<tr><td colspan="9">لا يوجد طلبة استفادوا من درجات القرار</td></tr>'}</tbody></table>
     <div class="sp-foot"><span></span><div class="sig">${esc(DB.settings.principal)}<br>المدير</div></div></div>`;
 }
@@ -4656,7 +4736,8 @@ const QREG_CSS = `<style>@page{size:A4 portrait;margin:10mm}
   #print .qreg table.qr th{background:#f7b3ef !important;color:#6b0d2b;font-weight:800;font-size:13px;border:1.5px solid #000;padding:3px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .qreg table.qr td{border:1px solid #000;padding:2px 4px;font-size:14px;text-align:center;vertical-align:middle}
   .qreg table.qr td.n{text-align:right;font-weight:700}.qreg table.qr td.sb{text-align:right}
-  .qreg table.qr tbody tr{page-break-inside:avoid}</style>`;
+  .qreg table.qr tbody tr{page-break-inside:avoid}
+  .qreg .st-c{font-size:16px;font-weight:800;margin:12px 0 4px}.qreg table.qr.st{margin-bottom:6px}.qreg table.qr.st td{font-size:15px;padding:3px 6px}</style>`;
 const schoolLine = () => [DB.settings.type, DB.settings.school].filter(Boolean).join(' ');
 const logoImg = () => DB.settings.logo ? `<img src="${esc(DB.settings.logo)}" alt="">` : '';
 
@@ -4673,7 +4754,8 @@ function teacherRecord(cls, subj, mode){
   const thead = `<thead><tr><th style="width:8mm">ت</th><th style="width:52mm">اسم الطالب</th><th>معدل الفصل الأول</th><th>درجة نصف السنة</th><th>معدل الفصل الثاني</th><th>معدل السعي السنوي</th>
       <th>درجة نهاية السنة</th><th>الدرجة النهائية</th><th>درجة الدور الثاني</th><th>الدرجة النهائية</th><th style="width:24mm">ملاحظات</th></tr></thead>`;
   const row = st => { const c = calcFor(st.id, subj.id, cls);
-    return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td>${cols.map(k=>`<td class="g">${show(k) ? (k==='fin' && c.exempt ? '<span style="font-size:12px">معفى</span>' : AR(c[k])) : ''}</td>`).join('')}<td class="nt">${esc(st.notes)}</td></tr>`; };
+    if (disEx(st.id, subj.id)) return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td><td class="g" colspan="${cols.length}">معفى</td><td class="nt">${esc(st.notes)}</td></tr>`;
+    return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td>${cols.map(k=>`<td class="g">${show(k) ? (k==='fin' && c.exempt ? '<span style="font-size:12px">معفى</span>' : GW(c[k])) : ''}</td>`).join('')}<td class="nt">${esc(st.notes)}</td></tr>`; };
   const pages = [];
   secs.forEach(sec=>{
     const list = studentsOf(cls.id, sec);
@@ -4708,10 +4790,10 @@ function studentPage(st, {blank=false, seq=null, card=false}={}){
   const v = (c,k) => {
     if (blank) return '';
     if (k==='fin' && c.exempt) return '<span style="font-size:12px">معفى</span>';
-    if (k==='final') return qShow(c.final, c.finalQ, AR);
-    if (k==='final2') return qShow(c.final2, c.final2Q, AR);
-    if (k==='sai' && cls.ministerial) return qShow(c.sai, c.saiQ, AR);
-    return red(c[k], AR);
+    if (k==='final') return qShow(c.final, c.finalQ, GW);
+    if (k==='final2') return qShow(c.final2, c.final2Q, GW);
+    if (k==='sai' && cls.ministerial) return qShow(c.sai, c.saiQ, GW);
+    return red(c[k], GW);
   };
   // المجموع: لكل عمود إذا اكتملت درجات المواد الداخلة في النجاح
   const counted = r.rows.filter(x=>x.counts);
@@ -4723,7 +4805,7 @@ function studentPage(st, {blank=false, seq=null, card=false}={}){
       <div class="l">${logoImg()}</div></div>
     <div class="sp-info"><span>اسم الطالب: <u>${esc(st.name)}</u></span><span>الصف: <u>${esc(secLabel(cls, st.section))}</u></span><span>رقم القيد: ${st.num?`<u>${esc(AR(st.num))}</u>`:'__________'}</span></div>
     <table><thead><tr><th>الدروس</th>${cols.map(c=>`<th><div class="v">${c[1]}</div></th>`).join('')}<th>النتيجة</th></tr></thead><tbody>
-      ${r.rows.filter(x=>!x.skip).map(x=>`<tr><td class="n">${esc(x.name)}</td>${cols.map(([k])=>`<td class="g">${v(x.c,k)}</td>`).join('')}<td class="res">${blank||!perSubjRes(r)?'':subjResult(x.c, cls)}</td></tr>`).join('')}
+      ${r.rows.filter(x=>!x.skip||x.dis).map(x=> x.dis ? `<tr><td class="n">${esc(x.name)}</td><td class="g" colspan="${cols.length}">${blank?'':'معفى'}</td><td class="res"></td></tr>` : `<tr><td class="n">${esc(x.name)}</td>${cols.map(([k])=>`<td class="g">${v(x.c,k)}</td>`).join('')}<td class="res">${blank||!perSubjRes(r)?'':subjResult(x.c, cls)}</td></tr>`).join('')}
       <tr class="tt"><td class="n">المجموع</td>${['a1','mid','a2','sai','fin','final'].map(k=>`<td>${sum(k)}</td>`).join('')}<td></td><td>${sumFinal2}</td><td class="res">${!blank&&r.avg!=null?'المعدل: '+AR(r.avg):''}</td></tr>
       ${cls.ministerial ? `<tr class="tt"><td class="n">النتيجة</td><td colspan="9" class="wide">${blank?'':esc(AR(r.r1))}</td></tr>` : `<tr class="tt"><td class="n">نتيجة الدور الاول</td><td colspan="9" class="wide">${blank?'':esc(AR(r.r1))}</td></tr>
       <tr class="tt"><td class="n">نتيجة الدور الثاني</td><td colspan="9" class="wide">${blank?'':esc(AR(r.r2))}</td></tr>`}
@@ -4943,6 +5025,7 @@ function styleEditor(){
     schedule();
   };
   d.onclose = () => { d.classList.remove('pse'); d.onclose = null; window.removeEventListener('resize', schedule);
+    if (!DB) return;   /* أُغلقت النافذة بسبب الخروج أو القفل */
     if (JSON.stringify(DB.settings.pstyle||{})!==snap){ const n = Object.keys(DB.settings.pstyle||{}).length; audit('الإعدادات', {d:'تنسيق المطبوعات: '+n+' حقل بتنسيق خاص'}); save(); toast('حُفظ تنسيق المطبوعات'); }
     render(); };
   draw(); d.showModal();
@@ -5001,7 +5084,13 @@ function vSettings(){
       <table style="margin-top:10px"><thead><tr><th>درجات مضافة لهذا العام (الوصف / رقم القرار)</th><th>عدد الدرجات</th><th></th></tr></thead><tbody>
         ${Q.extras.map((e,i)=>`<tr><td><input data-qe="${k}${i}" value="${esc(e.label)}" style="width:100%"></td><td><input data-qv="${k}${i}" type="number" min="0" max="100" value="${esc(e.value)}" style="width:80px"></td><td><button class="b d sm" data-qx="${k}${i}">حذف</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">لا توجد إضافات لهذا العام.</td></tr>'}
       </tbody></table>
-      <div class="bar" style="margin-top:10px"><button class="b s" data-qa="${k}">+ إضافة درجات قرار</button><span class="tag t-pri" style="font-size:14px">المجموع للطالب: ${qPoolOf(m)} درجة</span></div></section>`; }).join('')}</div>`)}
+      <div class="bar" style="margin-top:10px"><button class="b s" data-qa="${k}">+ إضافة درجات قرار</button><span class="tag t-pri" style="font-size:14px">المجموع للطالب: ${qPoolOf(m)} درجة</span></div></section>`; }).join('')}</div>
+    <section class="card" style="margin-top:14px"><h3>معدل البقاء</h3>
+      <p class="muted">المعدل الذي يجب أن يحققه الطالب في نهاية السنة ليبقى في مدارس المتميزين أو المتفوقين: مجموع الدرجات النهائية ÷ عددها، <b>دون تقريب للكسور</b>. يتغير كل عام، ويُطبَّق على الصفوف غير المنتهية. قائمة من لم يحققه في الطباعة ← سجل القرارات.</p>
+      ${frow('المدرسة من مدارس','', `<select id="stK">${opt('mm','المتميزين',stayKind())}${opt('mt','المتفوقين',stayKind())}</select>`)}
+      ${frow('معدل بقاء المتميزين','', `<input id="stMM" type="number" min="0" max="100" step="0.01" value="${esc(DB.settings.stay?.mm??75)}" class="num">`)}
+      ${frow('معدل بقاء المتفوقين','', `<input id="stMT" type="number" min="0" max="100" step="0.01" value="${esc(DB.settings.stay?.mt??80)}" class="num">`)}
+    </section>`)}
   ${tab('classes', `<h2>الصفوف والشعب</h2>
     <div class="wrap"><table><thead><tr><th>الصف</th><th>الاسم المختصر</th><th>الشعب</th><th>وزاري</th><th>المواد</th><th>الطلبة</th><th></th></tr></thead><tbody>
     ${DB.classes.map(c=>`<tr><td class="n">${esc(c.name)}</td><td>${esc(c.short)}</td><td style="white-space:nowrap">${esc(secsOf(c.id).join('، '))} <button class="b s sm" data-sec="${c.id}">الشعب…</button></td><td>${c.ministerial?'<span class="tag t-pri">وزاري</span>':'—'}</td><td style="text-align:right;font-size:13px;min-width:260px">${clsSubjects(c).map(s=>esc(s.name)).join('، ')}</td>
@@ -5064,6 +5153,12 @@ function vSettings(){
   [['#exI','indiv'],['#exA','avg'],['#exM','min']].forEach(([id,k])=>$(id).onchange = e=>{ const o=st.exempt[k], n = Number(e.target.value);
     if (String(e.target.value).trim()==='' || !Number.isFinite(n) || n<1 || n>100){ e.target.value = o; return uiAlert('القيمة غير صحيحة: اكتب رقماً من 1 إلى 100. لم يُغيَّر شيء.'); }
     st.exempt[k] = n; audit('الإعفاء', {d:`${{indiv:'الفردي',avg:'العام',min:'الحد الأدنى'}[k]}: ${o} ← ${st.exempt[k]}`}); save(); render(); });
+  if ($('#stK')){
+    $('#stK').onchange = e=>{ const o = stayName(stayKind()); st.stay.kind = e.target.value==='mt'?'mt':'mm'; audit('معدل البقاء', {d:`نوع المدرسة: ${o} ← ${stayName(st.stay.kind)}`}); save(); render(); };
+    [['#stMM','mm','المتميزين'],['#stMT','mt','المتفوقين']].forEach(([id,k,t])=>$(id).onchange = e=>{ const o = st.stay[k], n = Number(e.target.value);
+      if (String(e.target.value).trim()==='' || !Number.isFinite(n) || n<1 || n>100){ e.target.value = o; return uiAlert('القيمة غير صحيحة: اكتب رقماً من 1 إلى 100. لم يُغيَّر شيء.'); }
+      if (n===o) return; st.stay[k] = n; audit('معدل البقاء', {d:`${t}: ${o} ← ${n}`}); save(); render(); });
+  }
   /* data-q?="n…" للصفوف غير المنتهية و"m…" للمنتهية */
   const QK = v => { const m = v[0]==='m'; return {m, Q:qSet(m), i:+v.slice(1), cat: m?'المنتهية':'غير المنتهية'}; };
   $$('[data-qb]').forEach(i=>i.onchange=()=>{ const {Q,cat}=QK(i.dataset.qb), o=Q.base; Q.base = Math.max(0, Number(i.value)||0); audit('درجات القرار', {d:`${cat} — الأساسية: ${o} ← ${Q.base}`}); save(); render(); });
@@ -5208,8 +5303,8 @@ const wLines = (lines, o={}, po={align:'center'}) => lines.map(l=>wP(wR(l,o),po)
 function wGrade(raw, after, sz=12){
   const pm = PM(), o = typeof sz==='object' ? sz : {sz};
   if (after==null) return '';
-  const r = v => wR(AR(v), {...o, color: Number(v)<pm ? RED : (o.color||null)});
-  if (raw!=null && raw!==after) return wR(AR(raw), {...o, color:RED, strike:true}) + wR(' ', o) + r(after);
+  const r = v => wR(GW(v), {...o, color: Number(v)<pm ? RED : (o.color||null)});
+  if (raw!=null && raw!==after) return wR(GW(raw), {...o, color:RED, strike:true}) + wR(' ', o) + r(after);
   return r(after);
 }
 /* جدول من اليمين إلى اليسار؛ أول خلية تُعرض في أقصى اليمين */
@@ -5334,9 +5429,9 @@ async function teacherRecordDocx(cls, subs, mode){
       {span:7, nob:true, valign:'top', xml: wLines(['سجل درجات المادة: '+subj.name], wst('teacher','title',14)) + wLines(['للعام الدراسي: '+AR(st.year)], wst('teacher','year',14))},
       {span:2, nob:true, valign:'top', xml: wLines(['الصف: '+secLabel(cls, sec)], wst('teacher','cls',12))}]};
     const hdr = {header:true, h:18, cells:[{xml:wLines(['ت'],wst('teacher','th',10))}, {xml:wLines(['اسم الطالب'],wst('teacher','th',10))}, ...heads.map(t=>({xml:wLines([t],wst('teacher','th',8))})), {xml:wLines(['ملاحظات'],wst('teacher','th',10))}]};
-    const rows = list.map(s=>{ const c = calcFor(s.id, subj.id, cls);
+    const rows = list.map(s=>{ const c = calcFor(s.id, subj.id, cls), dx = disEx(s.id, subj.id);
       return {h:rh, cells:[{xml:wLines([AR(seq[s.id])],wst('teacher','seq',11))}, {xml:wP(wR(s.name,wst('teacher','names',10.5)))},
-        ...keys.map(k=>({xml: show(k) ? (k==='fin' && c.exempt ? wLines(['معفى'],wst('teacher','grades',9)) : wLines([AR(c[k])],wst('teacher','grades',12))) : wP('')})),
+        ...(dx ? [{span:keys.length, xml:wLines(['معفى'],wst('teacher','grades',11))}] : keys.map(k=>({xml: show(k) ? (k==='fin' && c.exempt ? wLines(['معفى'],wst('teacher','grades',9)) : wLines([GW(c[k])],wst('teacher','grades',12))) : wP('')}))),
         {xml:wLines([s.notes||''],wst('teacher','notes',8))}]}; });
     if (parts.length) parts.push(wBreak());
     parts.push(wTbl(cols, [title, hdr, ...rows]));
@@ -5389,7 +5484,7 @@ async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
       {nob:true, xml:wP(wR('رقم القيد: '+(s.num?AR(s.num):'__________'),wst('central','info',13)),{align:'center'})}]}], {noBorder:true});
     const rows = [
       {h:22, cells:[{xml:wLines(['الدروس'],wst('central','th',11))}, ...KH.map(([,t])=>({xml:wLines([t],wst('central','th',9))})), {xml:wLines(['النتيجة'],wst('central','th',11))}]},
-      ...r.rows.filter(x=>!x.skip).map(x=>({h:11, cells:[{xml:wP(wR(x.name,wst('central','subjects',11)))}, ...KH.map(([k])=>({xml:val(x.c,k)})), {xml: wLines([blank||!perSubjRes(r)?'':subjResult(x.c, cls)],wst('central','result',9.5))}]})),
+      ...r.rows.filter(x=>!x.skip||x.dis).map(x=> x.dis ? ({h:11, cells:[{xml:wP(wR(x.name,wst('central','subjects',11)))}, {span:KH.length, xml:wLines([blank?'':'معفى'],wst('central','subjects',11))}, {xml:wLines([''],wst('central','result',9.5))}]}) : ({h:11, cells:[{xml:wP(wR(x.name,wst('central','subjects',11)))}, ...KH.map(([k])=>({xml:val(x.c,k)})), {xml: wLines([blank||!perSubjRes(r)?'':subjResult(x.c, cls)],wst('central','result',9.5))}]})),
       {h:10.2, cells:[{xml:wP(wR('المجموع',wst('central','totals',11)))}, ...KH.map(([k])=>({xml:wLines([sum(k)],wst('central','totals',11))})), {xml:wLines([!blank&&r.avg!=null?'المعدل: '+AR(r.avg):''],wst('central','totals',9.5))}]},
       {h:10.2, cells:[{xml:wP(wR(cls.ministerial?'النتيجة':'نتيجة الدور الاول',wst('central','totals',10.5)))}, {span:9, xml:wP(wR(blank?'':AR(r.r1),wst('central','totals',10.5)))}]},
       ...(cls.ministerial ? [] : [{h:10.2, cells:[{xml:wP(wR('نتيجة الدور الثاني',wst('central','totals',10.5)))}, {span:9, xml:wP(wR(blank?'':AR(r.r2),wst('central','totals',10.5)))}]}]),
