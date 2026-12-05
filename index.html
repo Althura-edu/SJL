@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jB2SvL1yJrEflHkeqAVpuCPyROfg7VSI0cTQaJ2SEPk=' 'sha256-xw6++mfksnBnchGTKNn9qZfUrjFA6V3ZPIPSIF5k+fY=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jB2SvL1yJrEflHkeqAVpuCPyROfg7VSI0cTQaJ2SEPk=' 'sha256-8mdAbIQLoGOAKrVnzVSFz187ZIBUtv3V8eEEgWEixRY=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5d8c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -840,6 +840,10 @@ body.gated #gate::before{content:"";position:absolute;inset:0;opacity:.07;pointe
 .disf{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px}.disf legend{font-weight:700;color:var(--navy);padding:0 6px}
 .dis-subs{display:flex;flex-wrap:wrap;gap:4px 16px}.dis-subs .chk{font-weight:500}
 input.disx::placeholder{color:#475569;font-weight:700;opacity:1}
+.hint[data-hk]{position:relative;padding-inline-end:46px}
+.hk-x{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#5d6b78;font-size:15px;line-height:1;cursor:pointer}
+.hk-x:hover{background:rgba(18,53,82,.08);color:var(--navy)}
+@media print{.hk-x{display:none}}
 /* ================= المطبوعات: لا لون خلفية في أي مطبوع (طلب المدير) =================
    الألوان تبقى في النص والخطوط فقط؛ الخط القطري للدرجة قبل القرار (s.lt50) خط وليس خلفية */
 @media print{html,body{background:#fff!important}}
@@ -2185,6 +2189,7 @@ function sanitizeDB(d){
   for (const sid in G){ const gs = G[sid]; if (!gs || typeof gs!=='object'){ delete G[sid]; continue; }
     for (const sub in gs){ const g = gs[sub]; if (!g || typeof g!=='object'){ delete gs[sub]; continue; }
       for (const k in g){ const v = g[k]; if (v==null || v==='') { delete g[k]; continue; }
+        if (ABS_F.has(k) && typeof v==='string' && /^\s*(غ|غائب)\s*$/.test(v)) { g[k] = ABS; continue; }
         const n = Number(typeof v==='string' ? toLatin(v) : v); if (!Number.isFinite(n) || n<0 || n>100) delete g[k]; else g[k] = n; } } }
   (d.students||[]).forEach(x=>{ ['id','name','classId','section','num','mobile','behavior','attendance','absences','notes'].forEach(k=>{ if (k in x) x[k] = S(x[k]); });
     if (x.order!=null && !Number.isFinite(Number(x.order))) x.order = null; x.archived = !!x.archived; x.absFail = !!x.absFail;
@@ -2328,10 +2333,14 @@ const normName = s => String(s).trim().replace(/\s+/g,' ');
 
 let ST = {view:'home', cls:'', sec:'', subj:'', q:'', archived:false, ord:'name'};
 try { Object.assign(ST, JSON.parse(sessionStorage.getItem(VKEY)||'{}')); } catch(e){}
+if (ST.view==='promote'){ ST.view='settings'; ST.setTab='danger'; }   /* أداة الترحيل تُفتح من منطقة الخطر بكلمة المرور فقط */
 function keepView(){ try{ sessionStorage.setItem(VKEY, JSON.stringify(ST)); }catch(e){} }
 
 /* ================= الحساب ================= */
-function num(v){ return (v===''||v==null||isNaN(v)) ? null : Number(v); }
+/* «غ» = غائب عن الامتحان: يُقبل في امتحان نصف السنة والامتحان النهائي (الدور الأول والثاني) فقط، ويُحسب صفراً في كل المعادلات */
+const ABS = 'غ', ABS_F = new Set(['mid','fin','sec']);
+const isAbs = v => v===ABS;
+function num(v){ return isAbs(v) ? 0 : (v===''||v==null||isNaN(v)) ? null : Number(v); }
 /* المعدل العام: يُقطع إلى رقمين عشريين بلا تقريب (74.987 ← 74.98) */
 const TR2 = x => Math.floor(x*100 + 1e-7) / 100;
 /* مجموع درجات القرار المسموح بها للطالب = الأساسية + الإضافات المقررة لهذا العام */
@@ -2441,7 +2450,7 @@ function calc(g, cls, genEx=false, q1=0, q2=0){
   const final2Q = cap(final2, q2), saiQ = cap(sai);
   const eff = cls?.ministerial ? saiQ : (final2Q!=null ? final2Q : finalQ);
   const rawEff = cls?.ministerial ? sai : (final2!=null ? final2 : final);
-  return {a1,mid,a2,sai,fin,final,sec,final2,q,finalQ,final2Q,saiQ,eff,rawEff,exempt, exType: exempt ? (genEx?'عام':'فردي') : ''};
+  return {a1,mid,a2,sai,fin,final,sec,final2,q,finalQ,final2Q,saiQ,eff,rawEff,exempt, exType: exempt ? (genEx?'عام':'فردي') : '', ab:{mid:isAbs(g.mid), fin:isAbs(g.fin), sec:isAbs(g.sec)}};
 }
 /* نتيجة كل مادة لا تُكتب في المطبوعات إذا كان الطالب معفى إعفاءً عاماً أو راسباً؛ تكفي «نتيجة الدور الأول» */
 const perSubjRes = r => !(r.single || r.ge?.ok || r.kind==='bad');
@@ -2683,6 +2692,7 @@ const HELP = {
     'اضغط على خانة الطالب الأول، واكتب الدرجة، ثم اضغط <kbd>Enter</kbd> لتنتقل إلى الطالب التالي.',
     '<b>لا يوجد زر حفظ</b>: كل درجة تُحفظ فور كتابتها، وتظهر كلمة «محفوظ» أعلى الشاشة.',
     'الدرجة الأقل من درجة النجاح تظهر <b style="color:var(--bad)">بالأحمر</b> تلقائياً.',
+    'الطالب الغائب عن الامتحان: اكتب <b>«غ»</b> في نصف السنة أو الامتحان النهائي أو الدور الثاني. تُحسب صفراً، وتُطبع «غ» في السجلات والبطاقة.',
     'العلامة ✓ بجانب المادة أو الدرجة تعني أن إدخالها اكتمل لكل الطلبة.',
     'الخانة الرمادية لا تُكتب: إما أنها تُحسب وحدها، أو أنها مقفلة.',
     'لكتابة كل مواد طالب واحد: «أدوات أخرى» ← «الإدخال حسب الطالب».']},
@@ -2753,7 +2763,18 @@ function go(v){ ST.view=v; keepView(); render(); }
    الكتابة في خانة الدرجة تُحسب دائماً من جديد خارج هذه الذاكرة. */
 let MEMO = null;
 const memo = (k, f) => { if (!MEMO) return f(); if (MEMO.has(k)) return MEMO.get(k); const v = f(); MEMO.set(k, v); return v; };
-function render(){ const outer = !MEMO; if (outer) MEMO = new Map(); try { renderMain(); } finally { if (outer) MEMO = null; } }
+function render(){ const outer = !MEMO; if (outer) MEMO = new Map(); try { renderMain(); } finally { if (outer) MEMO = null; } tipsApply(); }
+/* أشرطة الإرشاد (data-hk): زر ✕ يخفيها لهذا المستخدم على هذا الجهاز؛ تُعاد من قائمة المستخدم ← «إظهار الإرشادات المخفية» */
+const TIPK = () => 'qs-tips-' + (SES.user?.id || '');
+function tipsHidden(){ try { const a = JSON.parse(localStorage.getItem(TIPK())||'[]'); return new Set(Array.isArray(a) ? a.filter(x=>typeof x==='string') : []); } catch(e){ return new Set(); } }
+function tipsSave(S){ try { localStorage.setItem(TIPK(), JSON.stringify([...S])); } catch(e){} }
+function tipsApply(){ const H = tipsHidden();
+  document.querySelectorAll('#app [data-hk]').forEach(el=>{ const k = el.dataset.hk;
+    if (H.has(k)){ el.remove(); return; }
+    if (el.querySelector(':scope > .hk-x')) return;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'hk-x'; x.title = 'إخفاء هذا الإرشاد'; x.setAttribute('aria-label','إخفاء هذا الإرشاد'); x.textContent = '✕';
+    x.onclick = ()=>{ const S = tipsHidden(); S.add(k); tipsSave(S); el.remove(); toast('أُخفي الإرشاد. لإظهاره: اضغط اسمك أعلى الشاشة ← «إظهار الإرشادات المخفية».'); };
+    el.appendChild(x); }); }
 function renderMain(){
   closePop();
   const s=DB.settings;
@@ -2762,7 +2783,7 @@ function renderMain(){
   $('#hLogo').src = SAFE_IMG.test(s.logo||'') ? s.logo : ''; $('#hLogo').style.display = s.logo ? '' : 'none';
   if (!isAdmin() && ['settings','audit','promote'].includes(ST.view)) ST.view='home';
   const NV_SHORT={home:'الرئيسية',students:'الطلبة',grades:'الدرجات',results:'النتائج',prints:'الطباعة',exmap:'الخريطة',audit:'السجل',settings:'الإعدادات'};
-  $('#nav').innerHTML = VIEWS.filter(v=>!v[2] || isAdmin()).map(([k,t])=>{ const on = ST.view===k || (ST.view==='promote' && k==='students'); return `<button class="${on?'on':''}" data-v="${k}" ${on?'aria-current="page"':''}>${ico('nv_'+k,'ico nvi')}<span>${t}</span><span class="nvs">${NV_SHORT[k]||t}</span></button>`; }).join('');
+  $('#nav').innerHTML = VIEWS.filter(v=>!v[2] || isAdmin()).map(([k,t])=>{ const on = ST.view===k || (ST.view==='promote' && k==='settings'); return `<button class="${on?'on':''}" data-v="${k}" ${on?'aria-current="page"':''}>${ico('nv_'+k,'ico nvi')}<span>${t}</span><span class="nvs">${NV_SHORT[k]||t}</span></button>`; }).join('');
   $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
   const nm = SES.user?.name || '';
   applyZoom(uiZoom());
@@ -2776,6 +2797,7 @@ function renderMain(){
     ...UIZ.map((t,z)=>({t, check:uiZoom()===z, f:()=>setZoom(z)})),
     {sep:true},
     {t:'الجولة التعريفية', f:()=>welcomeDlg(true)},
+    ...(tipsHidden().size ? [{t:'إظهار الإرشادات المخفية', f:()=>{ tipsSave(new Set()); render(); toast('ستظهر الإرشادات من جديد.'); }}] : []),
     {t:'تغيير كلمة المرور', f:()=>changePasswordDlg()},
     {t:'قفل البرنامج', hint:`يُقفل وحده بعد ${Number(DB.settings.idleMin)||15} دقيقة`, f:lockScreen},
     !SES.handle ? {t:'تنزيل الملف المحدّث', pri:true, f:downloadFile} : null,
@@ -2854,8 +2876,11 @@ function vHome(){
     missing.sort((a,b)=>STAGES.findIndex(x=>x[0]===a.k)-STAGES.findIndex(x=>x[0]===b.k) || a.miss-b.miss);
     const shown = missing.slice(0,8);
     const pend = missing.length;
+    /* لا درجات إطلاقاً: لا يُقال «مكتملة» */
+    const anyG = act.some(st=>{ const g = DB.grades[st.id]; return g && Object.values(g).some(hasAnyGrade); });
     $('#app').innerHTML = pageHead('ماذا تريد أن تفعل؟', 'اضغط على ما تريد · العام الدراسي '+esc(DB.settings.year)) + pz + banner + homeTasks()
-      + `<div class="status-line ${pend?'wn':'ok'}">${pend ? `${ico('info','ico')}<span>بعض الدرجات لم يكتمل إدخالها بعد. تجدها في «ينقصه إدخال» أسفل الصفحة؛ اضغط على أي سطر لتذهب إليه مباشرة.</span>` : `<span>✓ كل الدرجات التي بدأ إدخالها مكتملة.</span>`}</div>`
+      + (!act.length ? '' : !anyG ? `<div class="status-line">${ico('info','ico')}<span>لم تُدخل أي درجة بعد. ابدأ من «إدخال الدرجات».</span></div>`
+        : `<div class="status-line ${pend?'wn':'ok'}">${pend ? `${ico('info','ico')}<span>بعض الدرجات لم يكتمل إدخالها بعد. تجدها في «ينقصه إدخال» أسفل الصفحة؛ اضغط على أي سطر لتذهب إليه مباشرة.</span>` : `<span>✓ كل الدرجات التي بدأ إدخالها مكتملة.</span>`}</div>`)
       + '<h3 class="sec-t">متابعة الإدخال والنتائج</h3>' + `
       <div class="kpis">${kpi(act.length,'طالب مسجّل','pri')}${kpi(cnt('ok'),'ناجح','ok')}${kpi(cnt('warn'),'مكمل','warn')}${kpi(cnt('bad'),'راسب','bad')}${kpi(cnt('mut'),'نتيجته غير مكتملة','mut')}</div>
       <div class="home2">
@@ -2888,7 +2913,7 @@ function vStudents(){
   const canDrag = isAdmin() && cls && DB.settings.sortMode!=='alpha' && !ST.q;
   const cols = OPT_COLS.filter(([k])=>ST.cols[k]);
   const sub = `${cls?esc(cls.name):'كل الصفوف'} · ${ST.sec?'الشعبة '+esc(ST.sec):'كل الشعب'} · ${list.length} طالباً`;
-  $('#app').innerHTML = pageHead('الطلبة', sub, `${isAdmin()?'<button class="b" id="addMenu" aria-haspopup="menu">+ إضافة طلبة <span class="car"></span></button>':''}<button class="b s" id="csvSt">تصدير Excel</button>${isAdmin()?`<button class="b s" id="promB" title="نقل الناجحين إلى صفوفهم في العام الجديد">${ico('promote')}الترحيل</button>`:''}`) + `
+  $('#app').innerHTML = pageHead('الطلبة', sub, `${isAdmin()?'<button class="b" id="addMenu" aria-haspopup="menu">+ إضافة طلبة <span class="car"></span></button>':''}<button class="b s" id="csvSt">تصدير Excel</button>`) + `
     <div class="card gctx"><div class="bar">
       ${clsPick(true)}
       ${cls ? secSeg(cls.id) : ''}
@@ -2979,6 +3004,9 @@ function openDlg(html, onOk, okText='حفظ'){
     const ds = d.querySelector('#disSubs'); if (ds) ds.innerHTML = disChecks(cs.value, [...ds.querySelectorAll('input:checked')].map(i=>i.value)); });
 }
 
+/* قائمة منسدلة تحافظ على قيمة قديمة غير موجودة في الخيارات (تُكتب في رأس المطبوعات كما هي) */
+function selKeep(L, cur, allowEmpty){ cur = cur ?? ''; const has = L.some(([v])=>v===cur);
+  return (allowEmpty ? opt('', '— بلا —', cur) : '') + (!has && cur ? opt(cur, cur, cur) : '') + L.map(([v,t])=>opt(v, t, cur)).join(''); }
 function disChecks(cid, sel){ const S = new Set(sel||[]); const L = clsSubjects(clsById(cid));
   return L.length ? L.map(x=>`<label class="chk"><input type="checkbox" name="disSub" value="${esc(x.id)}" ${S.has(x.id)?'checked':''}> ${esc(x.name)}</label>`).join('') : '<span class="muted">لا توجد مواد لهذا الصف.</span>'; }
 function studentForm(s){
@@ -3161,7 +3189,7 @@ function vGrades(){
       ${prog ? `<div class="prog gctx"><div class="pgs">${prog}</div></div>` : ''}</div></div>
   </div>
   ${focLocked ? `<div class="hint warn">${ico('lock','ico')}<span>هذه الدرجة <b>مقفلة</b>: يمكن رؤيتها ولا يمكن تعديلها.${isAdmin()?' لفتحها: «أدوات أخرى» ← «قفل المراحل وفتحها».':' لفتحها راجع مدير البرنامج.'}</span></div>`
-    : (sid && list.length ? `<div class="hint">${ico('info','ico')}<span>اكتب الدرجة ثم اضغط <kbd>Enter</kbd> للانتقال إلى الطالب التالي. <b>كل درجة تُحفظ تلقائياً</b>، ولا حاجة لزر حفظ.</span></div>` : '')}
+    : (sid && list.length ? `<div class="hint" data-hk="grades-enter">${ico('info','ico')}<span>اكتب الدرجة ثم اضغط <kbd>Enter</kbd> للانتقال إلى الطالب التالي. <b>كل درجة تُحفظ تلقائياً</b>، ولا حاجة لزر حفظ.</span></div>` : '')}
   ${isAdmin() && ST.gLocks ? `<div class="stages"><b>مراحل الدرجات:</b>${stages}<span class="muted">اضغط على المرحلة لقفلها أو فتحها</span><button class="b g sm" id="gLocksX">إخفاء</button></div>` : ''}
   ${!sid ? '<div class="card empty">لا توجد مواد لهذا الصف. حدّدها من الإعدادات ← الصفوف.</div>' :
     !list.length ? '<div class="card empty">لا يوجد طلبة في هذه الشعبة.</div>' :
@@ -3222,8 +3250,9 @@ function vGrades(){
       inp.setAttribute('aria-label', `${nm} — ${H[inp.dataset.f] || inp.dataset.f}`); }); }
   $$('.grid input').forEach(inp=>{
     /* قيمة الخانة: عدد صحيح من 0 إلى 100 فقط. غير ذلك لا يُحفظ أبداً (لا تحويل صامت لـ 85.5 أو 110 أو -1). */
-    const gVal = raw => { const t = toLatin(String(raw??'')).replace(/[\s‏‎]/g,'');
+    const gVal = (raw, f) => { const t = toLatin(String(raw??'')).replace(/[\s‏‎]/g,'');
       if (t==='') return {v:''};
+      if (/^(غ|غائب)$/.test(t)) return ABS_F.has(f) ? {v:ABS} : {err:'«غ» (غائب) تُكتب في درجة نصف السنة والامتحان النهائي والدور الثاني فقط.'};
       if (!/^\d{1,3}$/.test(t)) return {err: /^\d+[.,٫]\d*$/.test(t) ? 'اكتب عدداً صحيحاً بلا كسور (من 0 إلى 100).' : /^-/.test(t) ? 'الدرجة لا تكون سالبة: اكتب رقماً من 0 إلى 100.' : 'اكتب رقماً صحيحاً من 0 إلى 100.'};
       const n = Number(t); return n>100 ? {err:'الدرجة أكبر من 100: اكتب رقماً من 0 إلى 100.'} : {v:String(n)}; };
     const stored = () => { const st = inp.closest('tr').dataset.st, xs = rowSid(inp.closest('tr')); return DB.grades[st]?.[xs]?.[inp.dataset.f] ?? null; };
@@ -3231,14 +3260,14 @@ function vGrades(){
       const tr = inp.closest('tr'), st = tr.dataset.st, xs = rowSid(tr);
       if (!canEdit(cls.id, inp.dataset.f)) return false;
       DB.grades[st] = DB.grades[st] || {};
-      const g = DB.grades[st][xs] = DB.grades[st][xs] || {}, f = inp.dataset.f, old = g[f] ?? null, nv = v==='' ? null : Number(v);
+      const g = DB.grades[st][xs] = DB.grades[st][xs] || {}, f = inp.dataset.f, old = g[f] ?? null, nv = v==='' ? null : isAbs(v) ? ABS : Number(v);
       if (old===nv) return true;
       if (nv==null) delete g[f]; else g[f] = nv;
       auditGrade(DB.students.find(x=>x.id===st), xs, f, old, nv);
       if (byStu){ tr.classList.toggle('nt-take', !takes(st, subjById(xs))); refreshAll(); } else refreshRow(tr, cls, sid);
       refreshProg(); save(); return true; };
     inp.oninput = ()=>{
-      const r = gVal(inp.value);
+      const r = gVal(inp.value, inp.dataset.f);
       if (r.err){ inp.classList.add('gbad'); inp.title = r.err; if (inp._orig!==undefined) write(inp._orig==null?'':String(inp._orig));
         if (!inp._warned){ inp._warned = true; toast(r.err, 'err'); } return; }
       inp.classList.remove('gbad'); inp.title = ''; inp._warned = false;
@@ -3270,7 +3299,7 @@ function vGrades(){
         const el=$(`.grid input[data-f="${fields[f0+j]}"][data-r="${r0+i}"]`);
         if (!el) return;
         if (el.disabled || el.dataset.lock){ if (v.trim()!=='') lockd++; return; }
-        const r = gVal(v);
+        const r = gVal(v, el.dataset.f);
         if (r.v===''){ skip++; return; }                 /* الخانة الفارغة لا تمسح درجة موجودة (كما في استيراد Excel) */
         if (r.err){ bad++; el.classList.add('gbad'); el.title = r.err; return; }
         el.classList.remove('gbad'); el.title=''; el.value = r.v; el.dispatchEvent(new Event('input')); n++;
@@ -4263,7 +4292,7 @@ function vPromote(){
     <div class="kpis prk">${kpi(K.up,'يُرحَّل إلى صف أعلى','ok')}${kpi(K.grad,'يتخرج','pri')}${kpi(K.stay,'يعيد صفه','warn')}${kpi(K.out,'لا يُنقل','mut')}${kpi(K.und,'غير محسوم','bad')}</div>
     ${K.und ? `<div class="hint warn">${ico('info','ico')}<span><b>${K.und} طالب «غير محسوم»</b>: نتيجتهم غير مكتملة. أكمل درجاتهم، أو اختر قرارهم من عمود «القرار». لا يُنفَّذ الترحيل قبل ذلك.</span><button class="b s sm" data-prf="und" data-prto="${firstWith(x=>!x.d)}">عرضهم</button></div>` : ''}
     ${twice.length ? `<div class="banner bad"><span class="bi">!</span><div><b>${twice.length===1 ? 'طالب واحد رسب' : twice.length+' طالب رسبوا'} ${twice.some(x=>x.fails>2)?'سنتين أو أكثر':'سنتين'} في الصف نفسه</b>: ${twice.slice(0,6).map(x=>`${esc(x.s.name)} (${esc(x.cls.short||x.cls.name)})`).join('، ')}${twice.length>6?' …':''}. ${twice.length===1 ? 'راجع وضعه قبل الترحيل؛ وإن كان لن يبقى في المدرسة فاختر له' : 'راجع وضعهم قبل الترحيل؛ ولمن لا يبقى في المدرسة اختر'} «لا يُنقل إلى العام الجديد».</div><button class="b s sm" data-prf="warn" data-prto="${twice[0].cls.id}">${twice.length===1?'عرضه':'عرضهم'}</button></div>` : ''}
-    ${min ? `<div class="hint">${ico('info','ico')}<span><b>${esc(cls.name)} صف وزاري:</b> المؤهلون يُرحَّلون. أشّر في عمود «راسب في الوزاري» من رسب في الامتحان الوزاري فيبقى في صفه. غير المؤهل يعيد صفه.</span></div>` : ''}
+    ${min ? `<div class="hint" data-hk="promote-min">${ico('info','ico')}<span><b>${esc(cls.name)} صف وزاري:</b> المؤهلون يُرحَّلون. أشّر في عمود «راسب في الوزاري» من رسب في الامتحان الوزاري فيبقى في صفه. غير المؤهل يعيد صفه.</span></div>` : ''}
     <div class="card gctx"><div class="bar">${segHTML('prf', [['all','الكل'],['up','يُرحَّل'],['stay','يعيد'],['out','لا يُنقل'],['und','غير محسوم'],['warn','تنبيهات']], F)}
       <label>بحث<span class="srch"><input id="prQ" value="${esc(ST.prQ||'')}" placeholder="اسم الطالب" autocomplete="off"></span></label></div></div>
     ${L.length ? `<div class="gwrap"><table class="grid stab prt"><thead><tr class="h1"><th>ت</th><th class="nm">اسم الطالب</th><th>الشعبة</th><th>نتيجة هذا العام</th>${min?'<th>راسب في الوزاري</th>':''}<th>القرار للعام الجديد</th><th>تنبيه</th></tr></thead><tbody>
@@ -4407,7 +4436,7 @@ async function fontDlg(){
 /* كتابة الدرجة في المطبوعات والسجلات (حسب التعليمات): من 0 إلى 10 كتابةً (صفر، واحد…)، ومن 11 إلى 19 مع علامة %،
    وما عداها بالأرقام. للعرض فقط: الحساب والشاشة وملفات Excel بالأرقام كما هي. */
 const NUMW = ['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
-const GW = v => { if (v==null || v==='') return ''; const n = Number(v);
+const GW = v => { if (v==null || v==='') return ''; if (isAbs(v)) return ABS; const n = Number(v);
   if (Number.isInteger(n) && n>=0 && n<=10) return NUMW[n];
   if (Number.isInteger(n) && n>=11 && n<=19) return AR(n)+'%';
   return AR(v); };
@@ -4514,6 +4543,7 @@ function cardPage(st, stageIdx){
   const full = !!S.full;
   const val = (c,k) => {
     if (k==='fin' && c.exempt) return '<span style="font-size:10.5px">معفى</span>';
+    if (c.ab?.[k]) return '<span class="lt50">غ</span>';
     if (k==='final') return qShow(c.final, c.finalQ, GW);
     if (k==='final2') return qShow(c.final2, c.final2Q, GW);
     if (k==='sai' && min) return qShow(c.sai, c.saiQ, GW);
@@ -4755,7 +4785,7 @@ function teacherRecord(cls, subj, mode){
       <th>درجة نهاية السنة</th><th>الدرجة النهائية</th><th>درجة الدور الثاني</th><th>الدرجة النهائية</th><th style="width:24mm">ملاحظات</th></tr></thead>`;
   const row = st => { const c = calcFor(st.id, subj.id, cls);
     if (disEx(st.id, subj.id)) return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td><td class="g" colspan="${cols.length}">معفى</td><td class="nt">${esc(st.notes)}</td></tr>`;
-    return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td>${cols.map(k=>`<td class="g">${show(k) ? (k==='fin' && c.exempt ? '<span style="font-size:12px">معفى</span>' : GW(c[k])) : ''}</td>`).join('')}<td class="nt">${esc(st.notes)}</td></tr>`; };
+    return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td>${cols.map(k=>`<td class="g">${show(k) ? (k==='fin' && c.exempt ? '<span style="font-size:12px">معفى</span>' : GW(c.ab?.[k] ? ABS : c[k])) : ''}</td>`).join('')}<td class="nt">${esc(st.notes)}</td></tr>`; };
   const pages = [];
   secs.forEach(sec=>{
     const list = studentsOf(cls.id, sec);
@@ -4790,6 +4820,7 @@ function studentPage(st, {blank=false, seq=null, card=false}={}){
   const v = (c,k) => {
     if (blank) return '';
     if (k==='fin' && c.exempt) return '<span style="font-size:12px">معفى</span>';
+    if (c.ab?.[k]) return '<span class="lt50">غ</span>';
     if (k==='final') return qShow(c.final, c.finalQ, GW);
     if (k==='final2') return qShow(c.final2, c.final2Q, GW);
     if (k==='sai' && cls.ministerial) return qShow(c.sai, c.saiQ, GW);
@@ -5054,23 +5085,23 @@ function vSettings(){
   const radio = (name, v, cur, t, d) => `<label class="rcard ${String(cur)===String(v)?'on':''}"><input type="radio" name="${name}" value="${v}" ${String(cur)===String(v)?'checked':''}><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span></label>`;
   $('#app').innerHTML = pageHead('الإعدادات','تُحفظ التغييرات تلقائياً وتُسجَّل في سجل التعديلات') + `
   <div class="setl">
-  <nav class="card setnav" aria-label="أقسام الإعدادات">${TABS.map(([k,t])=>`${k==='danger'?'<hr>':''}<button data-tab="${k}" class="${ST.setTab===k?'on':''} ${k==='danger'?'dz':''}">${ico(k)}${t}</button>`).join('')}<button data-go="promote" class="lnk">${ico('promote')}الترحيل إلى العام الجديد ←</button></nav>
+  <nav class="card setnav" aria-label="أقسام الإعدادات">${TABS.map(([k,t])=>`${k==='danger'?'<hr>':''}<button data-tab="${k}" class="${ST.setTab===k?'on':''} ${k==='danger'?'dz':''}">${ico(k)}${t}</button>`).join('')}</nav>
   <div class="setc">
   ${tab('school', `<h2>بيانات المدرسة</h2><p class="muted">تظهر في رأس كل المطبوعات.</p><div class="fg" style="max-width:760px">
     <label>اسم المدرسة<input id="sSchool" value="${esc(st.school)}"></label>
-    <label>نوع المدرسة<input id="sType" value="${esc(st.type)}" placeholder="ثانوية / إعدادية / متوسطة"></label>
-    <label>للبنين / للبنات<input id="sGender" value="${esc(st.gender)}"></label>
+    <label>نوع المدرسة<select id="sType">${selKeep([['ثانوية','ثانوية'],['متوسطة','متوسطة'],['إعدادية','إعدادية']], st.type, !st.type)}</select></label>
+    <label>جنس المدرسة<select id="sGender">${selKeep([['للبنين','بنين'],['للبنات','بنات'],['مختلطة','مختلط']], st.gender, true)}</select></label>
     <label>مدير المدرسة<input id="sPrin" value="${esc(st.principal)}"></label>
     <label>العام الدراسي<input id="sYear" value="${esc(st.year)}"></label>
     <label>المديرية العامة للتربية (اختياري)<input id="sDir" value="${esc(st.directorate)}"></label>
     <div class="full logo-row">${st.logo?`<img src="${esc(st.logo)}" alt="الشعار">`:'<span class="muted">لا يوجد شعار</span>'}
       <button class="b s" id="lgUp">تغيير الشعار…</button>${st.logo?'<button class="b d sm" id="lgDel">إزالة</button>':''}<input type="file" id="lgFile" accept="image/*" hidden></div>
-  </div>`)}
+  </div>
+  <div style="max-width:760px;margin-top:10px">${frow('ترتيب الطلبة في السجلات','داخل كل شعبة، والشعب بترتيبها', `<select id="sSort">${opt('order','حسب ترتيب الإدخال / الاستيراد',st.sortMode)}${opt('alpha','أبجدي تلقائي',st.sortMode)}</select>`)}</div>`)}
   ${tab('rules', `<h2>قواعد النجاح</h2><p class="muted">تُطبَّق على كل الصفوف في الحساب والطباعة.</p>
     ${frow('درجة النجاح','الدرجة الأقل منها تظهر بالأحمر', `<input id="sPM" type="number" min="1" max="100" value="${esc(st.passMark)}" class="num">`)}
     ${frow('الحد الأعلى لمواد الإكمال','إذا زادت المواد الراسبة عنه يكون الطالب راسباً', `<select id="sMax">${[1,2,3,4,5,6].map(n=>opt(n,n+(n<3?' مادة':' مواد'),st.maxCompl)).join('')}${opt(99,'بلا حد',st.maxCompl)}</select>`)}
     ${frow('الصفوف المنتهية (الوزارية): التأهيل','يُعدّ الطالب مؤهلاً لأداء الامتحان الوزاري إذا لم تزد مواده الراسبة بعد إضافة درجات القرار على', `<select id="sMinF">${[0,1,2,3,4,5].map(n=>opt(n, n===0?'لا شيء (ناجح في الكل)':n+(n<3?' مادة':' مواد'), st.minFailMax)).join('')}</select>`)}
-    ${frow('ترتيب الطلبة في السجلات','داخل كل شعبة، والشعب بترتيبها', `<select id="sSort">${opt('order','حسب ترتيب الإدخال / الاستيراد',st.sortMode)}${opt('alpha','أبجدي تلقائي',st.sortMode)}</select>`)}
     <div class="frow col"><div><b>احتساب الدرجة النهائية بعد الإكمال</b></div><div class="rcards">${radio('sSecR','avg',st.secondMode,'(السعي السنوي + الإكمال) ÷ 2','متوسط السعي ودرجة الإكمال')}${radio('sSecR','exam',st.secondMode,'درجة امتحان الإكمال وحدها','')}</div></div>`)}
   ${tab('exempt', `<h2>الإعفاء من الامتحان النهائي</h2><p class="muted">للصفوف غير المنتهية فقط. المادة المعفاة درجتها النهائية = السعي السنوي.</p>
     ${frow('تفعيل الإعفاء لهذا العام','', `<label class="sw"><input type="checkbox" id="exOn" ${st.exempt.on?'checked':''}><span></span></label>`)}
@@ -5121,7 +5152,7 @@ function vSettings(){
     <div class="bar" style="margin-top:14px"><button class="b" id="bkNow">نسخة احتياطية الآن</button><button class="b s" id="saveAs">حفظ نسخة من الملف باسم…</button><button class="b s" id="openOther">فتح ملف آخر أو نسخة احتياطية…</button></div>
     <p class="muted">لاستعادة نسخة احتياطية: «فتح ملف آخر» ← اختر ملف النسخة ← بعد الدخول استخدم «حفظ نسخة من الملف باسم…» لتصبح ملف العمل.</p>`)}
   ${tab('danger', `<h2 style="color:var(--bad)">منطقة الخطر</h2><p class="muted">كل عملية هنا تحفظ نسخة احتياطية أولاً، وتطلب كلمة مرور المدير.</p>
-    ${frow('الترحيل إلى العام الجديد','ينقل الناجحين والمعفين إلى الصف التالي، ويبقي الراسبين في صفهم، في ملف جديد للعام الجديد. ملف هذا العام يبقى كما هو أرشيفاً.', '<button class="b" data-go="promote">فتح أداة الترحيل…</button>')}
+    ${frow('الترحيل إلى العام الجديد','ينقل الناجحين والمعفين إلى الصف التالي، ويبقي الراسبين في صفهم، في ملف جديد للعام الجديد. ملف هذا العام يبقى كما هو أرشيفاً.', '<button class="b" id="goPromo">فتح أداة الترحيل…</button>')}
     ${frow('بدء عام دراسي جديد','يمسح الدرجات والأقفال والسلوك والمواظبة والغيابات في هذا الملف نفسه، ويبقي الطلبة في صفوفهم دون ترحيل', '<button class="b d" id="newYear">بدء عام جديد…</button>')}
     ${frow('مسح كل البيانات','يحذف الطلبة والدرجات والإعدادات، ويبقي المستخدمين وسجل التعديلات', '<button class="b d" id="wipe">مسح كل البيانات…</button>')}`, 'danger')}
   </div></div>`;
@@ -5129,7 +5160,7 @@ function vSettings(){
   $$('.setnav [data-tab]').forEach(b=>b.onclick=()=>{ ST.setTab=b.dataset.tab; keepView(); $$('.setnav [data-tab]').forEach(x=>x.classList.toggle('on', x===b)); $$('.stab-p').forEach(p=>p.classList.toggle('on', p.dataset.tab===ST.setTab)); });
   $$('input[name=sSecR]').forEach(r=>r.onchange=()=>{ const o=st.secondMode; st.secondMode=r.value; audit('الإعدادات', {d:`احتساب الإكمال: ${o} ← ${st.secondMode}`}); save(); render(); toast('حُفظ'); });
 
-  const S_AR = {school:'اسم المدرسة', type:'نوع المدرسة', gender:'للبنين/للبنات', directorate:'المديرية', principal:'مدير المدرسة', year:'العام الدراسي', passMark:'درجة النجاح', maxCompl:'حد مواد الإكمال', minFailMax:'حد المواد الراسبة لتأهيل الوزاري', secondMode:'احتساب الإكمال', sortMode:'ترتيب الطلبة'};
+  const S_AR = {school:'اسم المدرسة', type:'نوع المدرسة', gender:'جنس المدرسة', directorate:'المديرية', principal:'مدير المدرسة', year:'العام الدراسي', passMark:'درجة النجاح', maxCompl:'حد مواد الإكمال', minFailMax:'حد المواد الراسبة لتأهيل الوزاري', secondMode:'احتساب الإكمال', sortMode:'ترتيب الطلبة'};
   const RNG = {passMark:[1,100], maxCompl:[0,99], minFailMax:[0,20]};
   const bindS = (id, k, numeric) => $(id).onchange = e=>{ const o=st[k];
     if (numeric){ const v = e.target.value, n = Number(v), [lo,hi] = RNG[k]||[0,100];
@@ -5214,6 +5245,8 @@ function vSettings(){
     DB.users=DB.users.filter(x=>x.id!==u.id); SES.env.users=SES.env.users.filter(x=>x.id!==u.id);
     audit('المستخدمون', {d:'حذف '+u.name}); save(); render();
   });
+  /* منطقة الخطر: كل عملية تطلب كلمة مرور المدير، ومنها فتح أداة الترحيل */
+  $('#goPromo').onclick = async ()=>{ if (await pwConfirm('فتح أداة الترحيل إلى العام الجديد. اكتب كلمة مرورك للمتابعة.')) go('promote'); };
   $('#newYear').onclick = async ()=>{
     const y = await ask({title:'بدء عام دراسي جديد', danger:true, ok:'بدء العام الجديد',
       msg:'ستُحفظ نسخة احتياطية أولاً، ثم تُمسح كل الدرجات والأقفال والسلوك والمواظبة والغيابات. يبقى الطلبة والصفوف والمواد، وتنقل الطلبة إلى صفوفهم الجديدة يدوياً.',
@@ -5303,7 +5336,7 @@ const wLines = (lines, o={}, po={align:'center'}) => lines.map(l=>wP(wR(l,o),po)
 function wGrade(raw, after, sz=12){
   const pm = PM(), o = typeof sz==='object' ? sz : {sz};
   if (after==null) return '';
-  const r = v => wR(GW(v), {...o, color: Number(v)<pm ? RED : (o.color||null)});
+  const r = v => wR(GW(v), {...o, color: (isAbs(v) || Number(v)<pm) ? RED : (o.color||null)});
   if (raw!=null && raw!==after) return wR(GW(raw), {...o, color:RED, strike:true}) + wR(' ', o) + r(after);
   return r(after);
 }
@@ -5431,7 +5464,7 @@ async function teacherRecordDocx(cls, subs, mode){
     const hdr = {header:true, h:18, cells:[{xml:wLines(['ت'],wst('teacher','th',10))}, {xml:wLines(['اسم الطالب'],wst('teacher','th',10))}, ...heads.map(t=>({xml:wLines([t],wst('teacher','th',8))})), {xml:wLines(['ملاحظات'],wst('teacher','th',10))}]};
     const rows = list.map(s=>{ const c = calcFor(s.id, subj.id, cls), dx = disEx(s.id, subj.id);
       return {h:rh, cells:[{xml:wLines([AR(seq[s.id])],wst('teacher','seq',11))}, {xml:wP(wR(s.name,wst('teacher','names',10.5)))},
-        ...(dx ? [{span:keys.length, xml:wLines(['معفى'],wst('teacher','grades',11))}] : keys.map(k=>({xml: show(k) ? (k==='fin' && c.exempt ? wLines(['معفى'],wst('teacher','grades',9)) : wLines([GW(c[k])],wst('teacher','grades',12))) : wP('')}))),
+        ...(dx ? [{span:keys.length, xml:wLines(['معفى'],wst('teacher','grades',11))}] : keys.map(k=>({xml: show(k) ? (k==='fin' && c.exempt ? wLines(['معفى'],wst('teacher','grades',9)) : wLines([GW(c.ab?.[k] ? ABS : c[k])],wst('teacher','grades',12))) : wP('')}))),
         {xml:wLines([s.notes||''],wst('teacher','notes',8))}]}; });
     if (parts.length) parts.push(wBreak());
     parts.push(wTbl(cols, [title, hdr, ...rows]));
@@ -5465,6 +5498,7 @@ async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
       if (blank) return '';
       const G = wst('central','grades',12);
       if (k==='fin' && c.exempt) return wLines(['معفى'],wst('central','grades',9));
+      if (c.ab?.[k]) return wP(wGrade(null, ABS, G),{align:'center'});
       if (k==='final') return wP(wGrade(c.final, c.finalQ, G),{align:'center'});
       if (k==='final2') return wP(wGrade(c.final2, c.final2Q, G),{align:'center'});
       if (k==='sai' && min) return wP(wGrade(c.sai, c.saiQ, G),{align:'center'});
@@ -5565,16 +5599,16 @@ async function teacherTemplateXlsx(cls, subj, sec){
   const H = ['ت','اسم الطالب','الشعبة','معدل الفصل الأول','درجة نصف السنة','معدل الفصل الثاني','معدل السعي السنوي','درجة نهاية السنة','الدرجة النهائية','درجة الدور الثاني','ملاحظات'];
   const widths = [6,34,8,11,11,11,11,11,11,11,22];
   const s = (r,c,v,style) => `<c r="${colL(c)}${r}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${XA(v)}</t></is></c>`;
-  const nm = (r,c,v,style) => v==null||v==='' ? `<c r="${colL(c)}${r}" s="${style}"/>` : `<c r="${colL(c)}${r}" s="${style}"><v>${v}</v></c>`;
+  const nm = (r,c,v,style) => v==null||v==='' ? `<c r="${colL(c)}${r}" s="${style}"/>` : isAbs(v) ? s(r,c,ABS,style) : `<c r="${colL(c)}${r}" s="${style}"><v>${v}</v></c>`;
   const fx = (r,c,f) => `<c r="${colL(c)}${r}" s="4"><f>${XA(f)}</f></c>`;
   const title = `سجل درجات المادة: ${subj.name} — الصف: ${sec ? secLabel(cls, sec) : cls.name} — العام الدراسي ${st.year} — ${schoolLine()}`;
   let rows = `<row r="1" ht="24" customHeight="1">${s(1,0,title,5)}</row><row r="2" ht="42" customHeight="1">${H.map((h,i)=>s(2,i,h,1)).join('')}</row>`;
   list.forEach((p,i)=>{
     const r = i+3, g = DB.grades[p.id]?.[subj.id] || {};
     rows += `<row r="${r}" ht="20" customHeight="1">${nm(r,0,seq[p.id],3)}${s(r,1,p.name,6)}${s(r,2,p.section,3)}${nm(r,3,g.a1,2)}${nm(r,4,g.mid,2)}${nm(r,5,g.a2,2)}`
-      + `${fx(r,6,`IF(COUNT(D${r}:F${r})=3,ROUND(AVERAGE(D${r}:F${r}),0),"")`)}${nm(r,7,g.fin,2)}${fx(r,8,`IF(AND(ISNUMBER(G${r}),ISNUMBER(H${r})),ROUND((G${r}+H${r})/2,0),"")`)}${nm(r,9,g.sec,2)}${s(r,10,p.notes||'',3)}</row>`;
+      + `${fx(r,6,`IF(AND(ISNUMBER(D${r}),OR(ISNUMBER(E${r}),E${r}="غ"),ISNUMBER(F${r})),ROUND((D${r}+IF(E${r}="غ",0,E${r})+F${r})/3,0),"")`)}${nm(r,7,g.fin,2)}${fx(r,8,`IF(AND(ISNUMBER(G${r}),OR(ISNUMBER(H${r}),H${r}="غ")),ROUND((G${r}+IF(H${r}="غ",0,H${r}))/2,0),"")`)}${nm(r,9,g.sec,2)}${s(r,10,p.notes||'',3)}</row>`;
   });
-  const last = list.length+2, inputs = ['D','E','F','H','J'].map(c=>`${c}3:${c}${last}`).join(' ');
+  const last = list.length+2, inputs = ['D','F'].map(c=>`${c}3:${c}${last}`).join(' ');
   const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
 <sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
@@ -5582,7 +5616,7 @@ async function teacherTemplateXlsx(cls, subj, sec){
 <sheetData>${rows}</sheetData>
 <sheetProtection sheet="1" objects="1" scenarios="1" formatColumns="0" formatRows="0" selectLockedCells="0"/>
 <mergeCells count="1"><mergeCell ref="A1:K1"/></mergeCells>
-<dataValidations count="1"><dataValidation type="whole" allowBlank="1" showErrorMessage="1" errorTitle="درجة غير صحيحة" error="اكتب رقماً صحيحاً من 0 إلى 100" sqref="${inputs}"><formula1>0</formula1><formula2>100</formula2></dataValidation></dataValidations>
+<dataValidations count="4"><dataValidation type="whole" allowBlank="1" showErrorMessage="1" errorTitle="درجة غير صحيحة" error="اكتب رقماً صحيحاً من 0 إلى 100" sqref="${inputs}"><formula1>0</formula1><formula2>100</formula2></dataValidation>${['E','H','J'].map(c=>`<dataValidation type="custom" allowBlank="1" showErrorMessage="1" errorTitle="درجة غير صحيحة" error="اكتب رقماً صحيحاً من 0 إلى 100، أو «غ» للغائب" sqref="${c}3:${c}${last}"><formula1>${XA(`OR(AND(ISNUMBER(${c}3),${c}3&gt;=0,${c}3&lt;=100,${c}3=INT(${c}3)),${c}3="غ")`).replace(/&amp;(gt|lt);/g,'&$1;')}</formula1></dataValidation>`).join('')}</dataValidations>
 <pageMargins left="0.35" right="0.6" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="portrait" fitToHeight="0"/>
 </worksheet>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -5672,6 +5706,11 @@ function analyzeGradeSheet(rows, cls, sec, subj, sheetName=''){
       fields.forEach(([k,t])=>{
         let v = toLatin(String(d.r[map[k]]??'')).trim();
         if (v==='') return;                              // الخانة الفارغة لا تمسح الدرجة الموجودة
+        if (/^(غ|غائب)$/.test(v.replace(/\s/g,''))){
+          if (!ABS_F.has(k)){ bad.push(`السطر ${d.line} — ${e.name} — ${t}: «غ» تُكتب في نصف السنة والامتحان النهائي والدور الثاني فقط`); return; }
+          const o = g[k] ?? null; if (o===ABS){ same++; return; }
+          if (!canEdit(cls.id, k)){ bad.push(`«${t}» مقفل لهذا الصف — الملف يغيّر درجات فيه. افتح القفل أولاً أو احذف العمود من الملف`); return; }
+          if (o==null) fresh++; else changed++; changes.push({st:e, k, t, o, n:ABS}); return; }
         if (/^-\d+(\.\d+)?$/.test(v)){ bad.push(`السطر ${d.line} — ${e.name} — ${t}: ${v} خارج المدى 0–100`); return; }
         if (!/^\d+(\.\d+)?$/.test(v)){ bad.push(`السطر ${d.line} — ${e.name} — ${t}: «${v}» ليست رقماً`); return; }
         let x = Number(v); if (!Number.isInteger(x)){ x = R(x); rounded++; roundedAt.push(`${e.name} (${t}: ${v} ← ${x})`); }
