@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jB2SvL1yJrEflHkeqAVpuCPyROfg7VSI0cTQaJ2SEPk=' 'sha256-8mdAbIQLoGOAKrVnzVSFz187ZIBUtv3V8eEEgWEixRY=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-8mdAbIQLoGOAKrVnzVSFz187ZIBUtv3V8eEEgWEixRY=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5d8c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1483,7 +1483,7 @@ function vOut(){
 </div>
   <div class="row" style="margin-top:10px">${S.out==='map'?chk('set.names',s.names,'إظهار الأسماء في الخريطة')+chk('set.pos',s.pos,'إظهار رمز المقعد'):''}${chk('set.bw',s.bw,'طباعة بالأبيض والأسود')}
   <span class="sp"></span><button class="btn ghost" data-act="word">تصدير إلى Word</button><button class="btn acc" data-act="print">طباعة / حفظ PDF</button></div>
-  ${S.out==='labels'?labOpts():''}<p class="hint">لحفظ الملف PDF اختر "Save as PDF" من نافذة الطباعة، وفعّل خيار "Background graphics" لتظهر الألوان.</p></div>
+  ${S.out==='labels'?labOpts():''}<p class="hint">لحفظ الملف PDF اختر "Save as PDF" من نافذة الطباعة. المطبوعات بلا ألوان خلفية، فلا حاجة لخيار "Background graphics".</p></div>
   ${(()=>{const is=issues(c);return is.length?`<div class="warn noprint"><b>تنبيه قبل الطباعة:</b><br>${is.join('<br>')}</div>`:''})()}<div class="card outwrap" style="padding:0;border:0;background:none"><div class="preview ${s.bw?'bw':''}" id="pv" style="--fs:1">${pages(c)}</div></div>`;
 }
 function isLand(c){const o=S.set.orient;if(S.out!=='map')return false;if(o==='land')return true;if(o==='port')return false;
