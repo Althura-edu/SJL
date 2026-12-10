@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-8mdAbIQLoGOAKrVnzVSFz187ZIBUtv3V8eEEgWEixRY=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-1ecdzcZ6Gs666u7OIb/c1Qpj3wGa3Rwq0KSksyE8WWs=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5d8c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -173,6 +173,10 @@ body.gated #gate{display:flex;min-height:100vh;align-items:center;justify-conten
 .mpage{box-sizing:border-box;height:279mm;overflow:hidden}
 .mpage.odd{padding-right:6mm}
 .mpage.even{padding-left:6mm}
+/* السجل الوسطي: هامش علوي 19 ملم، وهامش التوثيق 2.5 سم (يميناً في الفردية ويساراً في الزوجية) */
+.mpage.cen{height:269mm}
+.mpage.cen.odd{padding-right:16mm}
+.mpage.cen.even{padding-left:16mm}
 .ix th{font-size:13px}.ix td{font-size:13px;height:6.6mm;font-weight:700}
 .ix td.n{white-space:normal;line-height:1.15;font-size:12.5px}
 /* ======== أزرار إضافية ======== */
@@ -3479,7 +3483,7 @@ function vPrints(){
         `<label>المحتوى<select id="cMode">${opt('full','مع الدرجات')}${opt('blank','فارغ')}</select></label>
          <label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="cCover" checked> الغلاف</label><label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="cIndex" checked> الفهرس</label>`,
         `<button class="b" id="pCen" ${dis}>طباعة</button><button class="b s" id="wCen" ${dis}>تنزيل Word</button>`,
-        '<div class="legend" style="margin-top:0">هوامش معكوسة: هامش التوثيق 1.5 سم يميناً في الفردية ويساراً في الزوجية.</div>')}
+        '<div class="legend" style="margin-top:0">هوامش معكوسة: الهامش العلوي 1.9 سم، وهامش التوثيق 2.5 سم يميناً في الفردية ويساراً في الزوجية.</div>')}
       ${pc('card','بطاقة التبليغ','تُسلَّم للطالب لتبليغه بدرجاته. الصف والشعبة من الأعلى.',
         `<label>الطالب<div class="combo" id="cStBox"><input id="cStQ" autocomplete="off" placeholder="كل الطلبة (${n}) — اكتب للبحث"><input type="hidden" id="cSt" value=""><div class="combo-list" id="cStList"></div></div></label>
          <label>نوع التبليغ<select id="cStage">${CARD_STAGES.map((x,i)=>opt(i,x.label,ST.cardStage??0)).join('')}</select></label>`,
@@ -3518,13 +3522,13 @@ function vPrints(){
   };
   $('#pCen').onclick = ()=>{
     const blank = $('#cMode').value==='blank', seq = seqMap(ST.cls);
-    /* هوامش معكوسة: هامش التوثيق 1.5 سم يميناً في الصفحات الفردية ويساراً في الزوجية */
+    /* هوامش معكوسة: هامش علوي 1.9 سم، وهامش التوثيق 2.5 سم يميناً في الصفحات الفردية ويساراً في الزوجية */
     const pages = [];
     if ($('#cCover').checked) pages.push(coverPage(cls));
     if ($('#cIndex').checked) pages.push(...indexPages(cls, list, seq));
     pages.push(...list.map(s=>studentPage(s, {blank, seq:seq[s.id]})));
     const noPb = h => h.replace(/class="(cover|sp) pb"/, 'class="$1"');
-    printDoc(`<style>@page{size:A4 portrait;margin:9mm}</style>` + pages.map((h,i)=>`<div class="mpage ${i%2?'even':'odd'} pb">${noPb(h)}</div>`).join(''));
+    printDoc(`<style>@page{size:A4 portrait;margin:19mm 9mm 9mm 9mm}</style>` + pages.map((h,i)=>`<div class="mpage cen ${i%2?'even':'odd'} pb">${noPb(h)}</div>`).join(''));
   };
   const busy = async (btn, fn) => { const t=btn.textContent; btn.disabled=true; btn.textContent='جارٍ التجهيز…'; try { await fn(); toast('تم تنزيل ملف Word'); } catch(e){ uiAlert('تعذّر إنشاء ملف Word: '+e.message); } btn.disabled=false; btn.textContent=t; };
   $('#wTr').onclick = e => busy(e.target, async ()=>{
@@ -5478,9 +5482,11 @@ async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
   IMG_ID = 1;
   const seq = seqMap(cls.id), st = DB.settings, logo = await logoInfo(), pm = PM();
   const parts = [];
+  /* عرض الكتابة 176 ملم (210 − 25 − 9): تُصغَّر أعمدة الجداول المصممة لـ 186 ملم بالنسبة نفسها */
+  const SC = a => a.map(x=>Math.round(x*176/186*100)/100);
   const page = x => { if (parts.length) parts.push(wBreak()); parts.push(x); };
   if (cover){
-    page(wTbl([93,93], [{cells:[{nob:true, xml:wLines([st.type, st.school, st.gender].filter(Boolean),wst('cover','school',18))},{nob:true, xml: logo ? wP(wImg(40, logo.ratio),{align:'center'}) : ''}]}], {noBorder:true})
+    page(wTbl(SC([93,93]), [{cells:[{nob:true, xml:wLines([st.type, st.school, st.gender].filter(Boolean),wst('cover','school',18))},{nob:true, xml: logo ? wP(wImg(40, logo.ratio),{align:'center'}) : ''}]}], {noBorder:true})
       + wP(wR('سجل',wst('cover','title',44)),{align:'center', before:TW(32)}) + wP(wR('درجات المدارس الثانوية',wst('cover','title',40)),{align:'center'})
       + wP(wR('الصف '+cls.name,wst('cover','cls',34)),{align:'center', before:TW(30)})
       + wP(wR('للعام الدراسي '+AR(st.year),wst('cover','year',24)),{align:'center', before:TW(24)}));
@@ -5489,7 +5495,7 @@ async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
     const pairs=[]; for (let i=0;i<list.length;i+=2) pairs.push([list[i], list[i+1]]);
     const cellsOf = s => s ? [{xml:wLines([AR(seq[s.id])],wst('index','cells',10))},{xml:wP(wR(s.name,wst('index','names',9.5)))},{xml:wLines([secLabel(cls,s.section)],wst('index','cells',8.5))},{xml:wLines([s.notes||''],wst('index','notes',7.5))}] : [{},{},{},{}];
     const H = ['ت','اسم الطالب','الشعبة','الملاحظات'];
-    page(wTbl([8,48,22,15,8,48,22,15], [{header:true, h:8, cells:[...H,...H].map(t=>({xml:wLines([t],wst('index','th',9))}))}, ...pairs.map(p=>({h:6.6, atLeast:true, cells:[...cellsOf(p[0]), ...cellsOf(p[1])]}))]));
+    page(wTbl(SC([8,48,22,15,8,48,22,15]), [{header:true, h:8, cells:[...H,...H].map(t=>({xml:wLines([t],wst('index','th',9))}))}, ...pairs.map(p=>({h:6.6, atLeast:true, cells:[...cellsOf(p[0]), ...cellsOf(p[1])]}))]));
   }
   const KH = [['a1','معدل الفصل الاول'],['mid','نصف السنة'],['a2','معدل الفصل الثاني'],['sai','درجة السعي السنوي'],['fin','درجة الامتحان النهائي'],['final','الدرجة النهائية'],['sec','درجة الاكمال'],['final2','الدرجة النهائية بعد الاكمال']];
   list.forEach(s=>{
@@ -5508,11 +5514,11 @@ async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
     const sum = k => { if (blank || !counted.length || k==='sec' || r.kind==='bad') return ''; if (k==='final2') return counted.some(x=>x.c.final2Q!=null) && counted.every(x=>x.c.eff!=null) ? AR(counted.reduce((a,x)=>a+x.c.eff,0)) : '';
       const v = counted.map(x=>x.c[KQ[k]||k]); return v.every(x=>x!=null) ? AR(v.reduce((a,b)=>a+b,0)) : ''; };
     const cols = [32, ...KH.map(()=>15), 34];
-    const head = wTbl([50,86,50], [{cells:[
+    const head = wTbl(SC([50,86,50]), [{cells:[
       {nob:true, xml:wLines(['إدارة', st.type+' '+st.school],wst('central','school',13))},
       {nob:true, xml:wLines([AR(seq[s.id])],wst('central','seq',14)) + wLines(['سجل درجات المدارس الثانوية'],wst('central','title',16)) + wLines(['للعام الدراسي '+AR(st.year)],wst('central','year',13))},
       {nob:true, xml: logo ? wP(wImg(24, logo.ratio),{align:'center'}) : ''}]}], {noBorder:true});
-    const info = wTbl([96,50,40], [{h:9, cells:[
+    const info = wTbl(SC([96,50,40]), [{h:9, cells:[
       {nob:true, xml:wP(wR('اسم الطالب: ',wst('central','info',13))+wR(s.name,{...wst('central','info',13),u:true}))},
       {nob:true, xml:wP(wR('الصف: ',wst('central','info',13))+wR(secLabel(cls,s.section),{...wst('central','info',13),u:true}),{align:'center'})},
       {nob:true, xml:wP(wR('رقم القيد: '+(s.num?AR(s.num):'__________'),wst('central','info',13)),{align:'center'})}]}], {noBorder:true});
@@ -5523,14 +5529,14 @@ async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
       {h:10.2, cells:[{xml:wP(wR(cls.ministerial?'النتيجة':'نتيجة الدور الاول',wst('central','totals',10.5)))}, {span:9, xml:wP(wR(blank?'':AR(r.r1),wst('central','totals',10.5)))}]},
       ...(cls.ministerial ? [] : [{h:10.2, cells:[{xml:wP(wR('نتيجة الدور الثاني',wst('central','totals',10.5)))}, {span:9, xml:wP(wR(blank?'':AR(r.r2),wst('central','totals',10.5)))}]}]),
     ];
-    const foot = wTbl([62,62,62], [{h:16, cells:[
+    const foot = wTbl(SC([62,62,62]), [{h:16, cells:[
       {nob:true, xml:wP(wR('درجة السلوك النهائية: '+(blank?'':AR(s.behavior||'')),wst('central','footer',12,{b:false})))},
       {nob:true, xml:wP(wR('درجة المواظبة النهائية: '+(blank?'':AR(s.attendance||'')),wst('central','footer',12,{b:false})),{align:'center'})},
       {nob:true, xml:wLines([st.principal,'المدير'],wst('central','principal',13))}]}], {noBorder:true});
-    page(head + info + wTbl(cols, rows) + wP('',{line:120}) + foot);
+    page(head + info + wTbl(SC(cols), rows) + wP('',{line:120}) + foot);
   });
-  /* هوامش معكوسة: Word «الهوامش المتقابلة» — الداخلي 9 ملم والخارجي 15 ملم، فيكون هامش التوثيق 1.5 سم يميناً في الصفحات الفردية ويساراً في الزوجية */
-  return buildDocx({body:parts.join(''), mirror:true, logo, margins:{top:9, bottom:9, left:9, right:15}, title:'السجل الوسطي'});
+  /* هوامش معكوسة: Word «الهوامش المتقابلة» — العلوي 19 ملم، والداخلي 9 ملم والخارجي 25 ملم، فيكون هامش التوثيق 2.5 سم يميناً في الصفحات الفردية ويساراً في الزوجية */
+  return buildDocx({body:parts.join(''), mirror:true, logo, margins:{top:19, bottom:9, left:9, right:25}, title:'السجل الوسطي'});
 }
 
 /* =====================================================================
