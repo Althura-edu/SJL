@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-1ecdzcZ6Gs666u7OIb/c1Qpj3wGa3Rwq0KSksyE8WWs=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-Qyuybfkw9SfnptcF/jcQ0lm2xBLKzwq34fD3bIXF/B8=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="qs-sig" content="Q5cSmD2aStJ15Mw/eC4o67w9mdjHXXS5Z9U/26NmkozcERV+vCbx/cl++RlF4tOzPBBYxDR1tc6T6DQxzAxDwA==">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5d8c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -856,6 +857,8 @@ body #print#print .rpt h2{color:#1f5d8c!important;border-bottom:2px solid #1f5d8
 body #print#print .rpt .rbg{border:1px solid currentColor!important}
 body #print#print .rpt .rb-crit{color:#c0392b!important}body #print#print .rpt .rb-warn{color:#b35c0c!important}
 body #print#print .rpt .rb-info{color:#2e7d9a!important}body #print#print .rpt .rb-good{color:#2e7d32!important}
+  .helpol li.relv{list-style:none;margin-top:10px;padding-top:8px;border-top:1px solid var(--line,#ddd);font-size:14px}
+  .ig-ok{color:#1b7a3a}.ig-bad{color:#b3261e}.ig-wait{color:#777}
 </style>
 </head>
 <body>
@@ -2176,7 +2179,7 @@ function sanitizeDB(d){
   const sy = st.stay = (st.stay && typeof st.stay==='object') ? st.stay : {kind:/المتفوقين/.test(String(st.school||''))?'mt':'mm', mm:75, mt:80};
   if (!['mm','mt'].includes(sy.kind)) sy.kind = 'mm'; sy.mm = N(sy.mm, 75, 0, 100); sy.mt = N(sy.mt, 80, 0, 100);
   [st.qarar, st.qararMin].forEach(Q=>{ if (!Q) return; Q.base = N(Q.base, 0, 0, 100);
-    Q.extras = (Array.isArray(Q.extras) ? Q.extras : []).filter(e=>e && typeof e==='object').map(e=>({...e, value:N(e.value, 0, 0, 100), label:S(e.label)})); });
+    Q.extras = (Array.isArray(Q.extras) ? Q.extras : []).filter(e=>e && typeof e==='object').map(e=>({...e, value:N(e.value, 0, 0, 100), label:S(e.label), round:[1,2].includes(Number(e.round)) ? Number(e.round) : 0})); });
   if (st.logo && !SAFE_IMG.test(String(st.logo))) st.logo = DEFAULT_LOGO;
   if (st.pstyle && typeof st.pstyle!=='object') st.pstyle = {};
   st.idleMin = N(st.idleMin, 15, 1, 240);
@@ -2360,6 +2363,18 @@ const takes = (stId, s) => !disEx(stId, s?.id) && (!s.optional || hasAnyGrade(DB
 const qSet = min => (min ? DB.settings.qararMin : DB.settings.qarar) || {base:0, extras:[]};
 const qPoolOf = min => { const Q = qSet(min); return (Number(Q.base)||0) + (Q.extras||[]).reduce((a,e)=>a+(Number(e.value)||0),0); };
 const qPool = cls => qPoolOf(!!cls?.ministerial);
+/* درجات القرار حسب الدور (الصفوف غير المنتهية): كل إضافة لها round: 0 للدورين، 1 للدور الأول فقط، 2 للدور الثاني فقط.
+   رصيد الدور الأول = الأساسية + إضافات (الدورين، الأول). يُصرف من إضافات الدور الأول قبل غيرها، وما بقي منها لا ينتقل.
+   رصيد الدور الثاني = المتبقي من (الأساسية + إضافات الدورين) + إضافات الدور الثاني. فإضافة الدور الثاني لا تغيّر درجات الدور الأول.
+   الصفوف المنتهية (الوزارية): دور واحد، كل الإضافات فيه. */
+const qSum = (Q, r) => (Q.extras||[]).filter(e=>(Number(e.round)||0)===r).reduce((a,e)=>a+(Number(e.value)||0),0);
+const qB1Of = min => { const Q = qSet(min); return min ? qPoolOf(true) : (Number(Q.base)||0) + qSum(Q,0) + qSum(Q,1); };
+const qR2Of = min => min ? 0 : qSum(qSet(false), 2);
+const qLeft2Of = (min, used1) => { if (min) return 0; const Q = qSet(false), gen = (Number(Q.base)||0) + qSum(Q,0);
+  return Math.max(0, gen - Math.max(0, used1 - qSum(Q,1))) + qSum(Q,2); };
+const qB1 = cls => qB1Of(!!cls?.ministerial);
+const qPoolTxt = min => { const a = qB1Of(min), b = qR2Of(min), c = min ? 0 : qSum(qSet(false),1);
+  return !b && !c ? `${a} درجة` : `${a} درجة في الدور الأول${c?` (منها ${c} للدور الأول فقط)`:''}${b?`، و${b} درجة إضافية في الدور الثاني فقط`:''}`; };
 const minFailMax = () => { const v = Number(DB.settings.minFailMax); return Number.isFinite(v) ? v : 3; };
 /* درجات القرار تُوزَّع تلقائياً من المجموع المحدد في الإعدادات (لا تُدخل يدوياً):
    - الدور الأول: بعد اكتمال الدرجات النهائية لكل المواد الداخلة في النجاح، على المواد الراسبة، الأقرب إلى النجاح أولاً،
@@ -2369,8 +2384,8 @@ const minFailMax = () => { const v = Number(DB.settings.minFailMax); return Numb
    النتيجة {sid:{q1,q2}}؛ q1 تُضاف إلى الدرجة النهائية، وq2 إلى الدرجة بعد الإكمال. */
 function qararOf(stId, cls, geOk){ return memo('q|'+stId+'|'+cls?.id+'|'+geOk, ()=>qararOf_(stId, cls, geOk)); }
 function qararOf_(stId, cls, geOk){
-  const res = {}, pm = PM(); let left = qPool(cls);
-  if (!cls || left<=0) return res;
+  const res = {}, pm = PM(); let left = qB1(cls);
+  if (!cls || (left<=0 && qR2Of(!!cls.ministerial)<=0)) return res;
   const base = clsSubjects(cls).filter(s=>s.counts!==false && takes(stId, s)).map(s=>({sid:s.id, c:calc(DB.grades[stId]?.[s.id], cls, geOk)}));
   if (!base.length) return res;
   /* التوزيع: الأقرب إلى النجاح أولاً، ولا تُصرف درجة لمادة لا تنجح بها.
@@ -2397,6 +2412,7 @@ function qararOf_(stId, cls, geOk){
   const picked1 = plan(items1, left);
   /* يُضاف إذا أنقذ مادة واحدة على الأقل وانتهى الطالب ناجحاً أو مكملاً (لا يبقى راسباً) */
   if (picked1.length && items1.length - picked1.length <= max) apply(picked1, 'q1');
+  left = qLeft2Of(false, qB1(cls) - left);               /* رصيد الدور الثاني: المتبقي العام + إضافات الدور الثاني */
   const still = base.filter(x=>x.c.final<pm && !res[x.sid]?.q1);
   const fails = still.length;
   if (fails && fails<=max && still.every(x=>x.c.final2!=null)){
@@ -2496,7 +2512,7 @@ function studentResult_(st){
     const avg = TR2(rows.filter(r=>r.counts).reduce((a,r)=>a+r.c.eff,0)/rows.filter(r=>r.counts).length);
     return {rows, avg, result:'ناجح (معفى عام)', kind:'ok', r1:`ناجح – معفى إعفاءً عاماً (معدل السعي ${ge.avg})`, r2:'', ge, fails:0};
   }
-  const max = Number(DB.settings.maxCompl), pool = qPool(cls);
+  const max = Number(DB.settings.maxCompl), pool = qB1(cls);
   const missing = counted.filter(r=>r.c.final==null).map(r=>r.name);
   if (!counted.length || missing.length){
     /* درجات ناقصة: يُحكم بالرسوب مبكراً فقط إذا كانت المواد الراسبة التي لا تُنقذها درجات القرار أكثر من حد الإكمال */
@@ -2521,7 +2537,7 @@ function studentResult_(st){
       else { result='راسب'; kind='bad'; r2='راسب'; }
     } else {
       /* لم تُدخل كل درجات الإكمال بعد: راسب إذا رسب في الدور الثاني في مادة لا يكفي رصيد القرار المتبقي لإنجاحها */
-      let left = pool - Object.values(QQ).reduce((a,x)=>a+x.q1, 0), lost = false;
+      let left = qLeft2Of(false, Object.values(QQ).reduce((a,x)=>a+x.q1, 0)), lost = false;
       fails.filter(r=>r.c.final2!=null && r.c.final2<pm).map(r=>pm-r.c.final2).sort((a,b)=>a-b).forEach(g=>{ if (g<=left) left-=g; else lost=true; });
       if (lost){ result='راسب'; kind='bad'; r2='راسب'; }
       else { result=`مكمل (${fails.length})`; kind='warn'; }
@@ -2737,10 +2753,40 @@ const HELP = {
     'كل تغيير يُحفظ تلقائياً ويُسجَّل في سجل التعديلات.',
     '«منطقة الخطر» فيها عمليات لا يمكن التراجع عنها، ويُطلب لها كلمة المرور.']}
 };
+/* ---------- الإصدار والتحقق من سلامة الشيفرة ----------
+   كل إصدار يُوقَّع رقمياً (ECDSA P-256) بمفتاح خاص لا يوجد في الملف. التوقيع في <meta name="qs-sig">.
+   الموقَّع: سياسة CSP، وكل السكربتات، وكل أنماط الرأس، وسكربتات قالب الخريطة الامتحانية وأنماطه.
+   أي تعديل على أي منها بعد التوقيع يجعل التحقق يفشل فيظهر «مُعدَّل»؛ وإلا «أصلي». */
+const REL = {n:52, date:'14 كانون الأول 2026'};
+const SIGPUB = 'BBhiXt/XP/4swtnwh+df4MNKmO1EFb8uuLpLGl7qlAb6Vol0M9ch2J7MC2VA9Xv5NtnrVVSm+J9MPeGzp+Of7Xc=';
+function codeText(){
+  const P = [document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || ''];
+  document.querySelectorAll('script').forEach(x=>P.push(x.textContent));
+  document.querySelectorAll('head style').forEach(x=>P.push(x.textContent));
+  const t = document.getElementById('qmTpl');
+  if (t) t.content.querySelectorAll('script,style').forEach(x=>P.push(x.textContent));
+  return P.join('\n\u241E\n');
+}
+let INTEG = null;
+function integrity(){
+  if (INTEG) return INTEG;
+  return INTEG = (async ()=>{ try {
+    const sig = document.querySelector('meta[name="qs-sig"]')?.content || '';
+    if (!/^[A-Za-z0-9+/=]{80,100}$/.test(sig)) return false;
+    const b64 = x => Uint8Array.from(atob(x), c=>c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', b64(SIGPUB), {name:'ECDSA', namedCurve:'P-256'}, false, ['verify']);
+    return await crypto.subtle.verify({name:'ECDSA', hash:'SHA-256'}, key, b64(sig), new TextEncoder().encode(codeText()));
+  } catch(e){ return false; } })();
+}
 function helpDlg(){
   const h = HELP[ST.view] || HELP.home;
-  ask({title:'مساعدة: '+h.t, cancel:null, ok:'فهمت', wide:true, html:`<ol class="helpol">${h.s.map(x=>`<li>${x}</li>`).join('')}</ol>
+  ask({title:'مساعدة: '+h.t, cancel:null, ok:'فهمت', wide:true, html:`<ol class="helpol">${h.s.map(x=>`<li>${x}</li>`).join('')}
+    <li class="relv">الإصدار ${REL.n} — ${REL.date} — الحالة: <b id="integ" class="ig-wait">جارٍ التحقق…</b></li></ol>
     <p class="muted" style="margin:12px 0 0">للعودة إلى الجولة التعريفية: اضغط اسمك أعلى الشاشة ← «الجولة التعريفية».</p>`});
+  integrity().then(ok=>{ const e = $('#integ'); if (!e) return;
+    e.className = ok ? 'ig-ok' : 'ig-bad';
+    e.textContent = ok ? 'أصلي' : 'مُعدَّل';
+    e.title = ok ? 'الشيفرة مطابقة للإصدار الموقَّع من المؤلف.' : 'الشيفرة لا تطابق الإصدار الموقَّع: أُجري عليها تعديل من خارج المؤلف. لا تعتمد هذه النسخة.'; });
 }
 const UIZ = ['عادي','كبير','كبير جداً'];
 const uiZoom = () => { try { return Math.min(2, Math.max(0, Number(localStorage.getItem('qs-zoom'))||0)); } catch(e){ return 0; } };
@@ -3202,7 +3248,7 @@ function vGrades(){
     <span><i class="lg in">84</i> إدخال</span><span><i class="lg cc">81</i> محسوب</span><span><i class="lg lk">94</i> مقفل</span>
     <span><i class="lg in lo">41</i> دون ${pm}</span><span><i class="lg ex">معفى</i> معفى من الامتحان</span>
     <span><i class="lg need"></i> مطلوب للدور الثاني</span><span><i class="lg na">—</i> غير مطلوب</span>
-    ${pool?`<span><b class="qok" style="color:var(--ok)">50</b> <s class="qraw">49</s> بعد القرار · تُضاف درجات القرار تلقائياً (${pool} لكل طالب) بعد اكتمال الدرجات النهائية لكل المواد</span>`:''}
+    ${pool?`<span><b class="qok" style="color:var(--ok)">50</b> <s class="qraw">49</s> بعد القرار · تُضاف درجات القرار تلقائياً (${qPoolTxt(min)} لكل طالب) بعد اكتمال الدرجات النهائية لكل المواد</span>`:''}
     ${min?'<span><b>صف وزاري:</b> يُحتسب معدل السعي السنوي فقط.</span>':''}
   </div></details>`}`;
   const canXl = !byStu && sid && list.length;
@@ -3372,14 +3418,14 @@ function refreshRow(tr, cls, sid){
     finIn.title = c.exempt ? `معفى (${c.exType}) — الدرجة النهائية = السعي السنوي` : ''; }
 }
 function gradesHelp(cls){
-  const s = DB.settings, ex = s.exempt, pool = qPool(cls);
+  const s = DB.settings, ex = s.exempt, pool = qPoolTxt(!!cls?.ministerial);
   return `<ul class="help">
     <li><b>معدل السعي السنوي</b> = (معدل الفصل الأول + درجة نصف السنة + معدل الفصل الثاني) ÷ 3، ويُقرَّب: النصف فما فوق إلى الأعلى.</li>
     ${cls.ministerial ? `<li><b>صف وزاري:</b> يُحتسب معدل السعي السنوي فقط، ولا يوجد امتحان نهاية السنة أو دور ثانٍ في البرنامج. يكون الطالب <b>مؤهلاً</b> إذا لم تزد مواده الراسبة بعد القرار على ${minFailMax()}، وإلا فهو <b>غير مؤهل</b>.</li>` : `
     <li><b>الدرجة النهائية</b> = (السعي السنوي + درجة نهاية السنة) ÷ 2، مع التقريب.</li>
     ${ex?.on ? `<li><b>الإعفاء:</b> فردي إذا كان سعي المادة ${ex.indiv} فأكثر، وعام إذا بلغ معدل السعي العام ${ex.avg} فأكثر ولم يقل سعي أي مادة عن ${ex.min}. المادة المعفاة درجتها النهائية = السعي.</li>` : ''}
     <li><b>بعد الإكمال</b> = ${s.secondMode==='exam' ? 'درجة امتحان الإكمال وحدها' : '(السعي السنوي + درجة الإكمال) ÷ 2'}. خانة الإكمال تُفتح فقط إذا بقيت المادة دون ${PM()} بعد القرار.</li>`}
-    <li><b>درجات القرار تُضاف تلقائياً</b> من الإعدادات (المجموع ${pool} درجة لكل طالب): بعد اكتمال الدرجات النهائية لكل المواد تُعطى للمواد الراسبة، الأقرب إلى النجاح أولاً، ولا تُصرف درجة لمادة لا تنجح بها. المتبقي منها يُستعمل في الدور الثاني بعد إدخال درجات الإكمال. يظهر الرقم الجديد وبجانبه القديم مشطوباً.</li>
+    <li><b>درجات القرار تُضاف تلقائياً</b> من الإعدادات (لكل طالب ${pool}): بعد اكتمال الدرجات النهائية لكل المواد تُعطى للمواد الراسبة، الأقرب إلى النجاح أولاً، ولا تُصرف درجة لمادة لا تنجح بها. المتبقي منها يُستعمل في الدور الثاني بعد إدخال درجات الإكمال، ومعه أي إضافة خاصة بالدور الثاني (لا تغيّر درجات الدور الأول). يظهر الرقم الجديد وبجانبه القديم مشطوباً.</li>
     <li><b>درجة النجاح</b> ${PM()}، والحد الأعلى لمواد الإكمال ${s.maxCompl>=99?'بلا حد':s.maxCompl}.</li>
     <li><b>الإدخال السريع:</b> اكتب الدرجة ثم Enter أو السهم للانتقال إلى الطالب التالي. يمكن نسخ أعمدة من Excel ولصقها في أول خانة فتُوزَّع تلقائياً.</li>
     <li><b>الأعمدة المظللة</b> تُحسب تلقائياً ولا تُكتب. رأس الجدول وعمودا «ت» و«الاسم» ثابتة عند التمرير.</li>
@@ -4699,7 +4745,7 @@ function qararReg(min, round, onlyCls){
       const got = rows.filter(r=>r.Q[key]>0).map(r=>({name:r.x.name, before: min ? r.c.sai : round===1 ? r.c.final : r.c.final2, q:r.Q[key], sai:r.c.sai}));
       if (!got.length) return;
       got.sort((a,b)=>a.q-b.q || (a.sai??0)-(b.sai??0));   /* ترتيب الصرف نفسه: الفجوة الأصغر أولاً، وعند التساوي السعي الأقل */
-      let left = pool - (round===2 && !min ? rows.reduce((a,r)=>a+r.Q.q1,0) : 0);
+      let left = (round===2 && !min) ? qLeft2Of(false, rows.reduce((a,r)=>a+r.Q.q1,0)) : qB1Of(min);
       got.forEach(g=>{ left -= g.q; g.left = left; });
       let res;
       if (min) res = rows.filter(r=>!(r.c.saiQ>=pm)).length <= minFailMax() ? 'مؤهل' : 'غير مؤهل';
@@ -4755,7 +4801,7 @@ function qararRegHTML(L, min, round){
   const yr = AR(String(DB.settings.year).replace(/\s*[–-]\s*/,'-'));
   const head = `<div class="qr-h"><div class="qr-s">${esc(schoolLine())}</div><div class="lh qr-t">${qararRegTitle(min, round)}</div>
     <div class="qr-y">للعام الدراسي ${yr} ${min?'':`(الدور ${round===1?'الأول':'الثاني'})`}</div>
-    <div class="qr-p">مجموع درجات القرار للطالب: ${AR(qPoolOf(min))} درجة</div></div>`;
+    <div class="qr-p">${min || round===1 ? `مجموع درجات القرار للطالب: ${AR(qB1Of(min))} درجة` : `درجات القرار في الدور الثاني: المتبقي من الدور الأول${qR2Of(false)?` + ${AR(qR2Of(false))} درجة خاصة بالدور الثاني`:''}`}</div></div>`;
   const th = `<thead><tr><th style="width:8mm">ت</th><th style="width:17mm">التسلسل في السجل الوسطي</th><th>اسم الطالب</th><th style="width:20mm">الصف والشعبة</th><th style="width:27mm">الدرس ${min?'الذي أُضيف له القرار':'المكمل به'}</th><th style="width:15mm">الدرجة قبل القرار</th><th style="width:14mm">مقدار القرار</th><th style="width:15mm">المتبقي من القرار</th><th style="width:19mm">النتيجة بعد القرار</th></tr></thead>`;
   let t = 0;
   const body = L.map(x=>{ t++; const n = x.got.length, rs = n>1 ? ` rowspan="${n}"` : '';
@@ -5113,13 +5159,13 @@ function vSettings(){
     ${frow('الإعفاء العام','يُعفى من كل المواد إذا بلغ معدل السعي العام هذا الحد…', `<input id="exA" type="number" min="1" max="100" step="0.01" value="${esc(st.exempt.avg)}" class="num"> فأكثر`)}
     ${frow('…بشرط','ألا يقل سعي أي مادة عن', `<input id="exM" type="number" min="1" max="100" value="${esc(st.exempt.min)}" class="num">`)}`)}
   ${tab('qarar', `<h2>درجات القرار</h2><p class="muted">لكل فئة من الصفوف درجات قرارها الخاصة. تُوزَّع تلقائياً على كل طالب على المواد الراسبة، الأقرب إلى النجاح أولاً، ولا تُصرف درجة لمادة لا تنجح بها. المجموع للطالب الواحد = الدرجات الأساسية + ما تقرره الوزارة لهذا العام.</p>
-    <div class="qcats">${[[false,'الصفوف غير المنتهية','بعد اكتمال الدرجات النهائية لكل المواد؛ والمتبقي يُستعمل في الدور الثاني. النتيجة بعد القرار: ناجح أو مكمل.'],[true,'الصفوف المنتهية (الوزارية)',`على السعي السنوي بعد اكتماله لكل المواد. النتيجة بعد القرار: مؤهل (إذا لم تزد المواد الراسبة على ${minFailMax()}) أو غير مؤهل لأداء الامتحان الوزاري.`]].map(([m,t,d])=>{ const Q=qSet(m), k=m?'m':'n', cl=DB.classes.filter(c=>!!c.ministerial===m).map(c=>c.name);
+    <div class="qcats">${[[false,'الصفوف غير المنتهية','بعد اكتمال الدرجات النهائية لكل المواد؛ والمتبقي يُستعمل في الدور الثاني. النتيجة بعد القرار: ناجح أو مكمل. لكل إضافة دورها: «الدورين»، أو «الدور الأول فقط» (لا ينتقل ما بقي منها)، أو «الدور الثاني فقط» (للممتحنين في الدور الثاني، ولا يغيّر درجات الدور الأول).'],[true,'الصفوف المنتهية (الوزارية)',`على السعي السنوي بعد اكتماله لكل المواد. النتيجة بعد القرار: مؤهل (إذا لم تزد المواد الراسبة على ${minFailMax()}) أو غير مؤهل لأداء الامتحان الوزاري.`]].map(([m,t,d])=>{ const Q=qSet(m), k=m?'m':'n', cl=DB.classes.filter(c=>!!c.ministerial===m).map(c=>c.name);
       return `<section class="card qcat"><h3>${t}</h3><p class="muted">${d}<br><b>الصفوف:</b> ${cl.length?esc(cl.join('، ')):'لا يوجد'}</p>
       ${frow('الدرجات الأساسية','', `<input data-qb="${k}" type="number" min="0" max="100" value="${esc(Q.base)}" class="num">`)}
-      <table style="margin-top:10px"><thead><tr><th>درجات مضافة لهذا العام (الوصف / رقم القرار)</th><th>عدد الدرجات</th><th></th></tr></thead><tbody>
-        ${Q.extras.map((e,i)=>`<tr><td><input data-qe="${k}${i}" value="${esc(e.label)}" style="width:100%"></td><td><input data-qv="${k}${i}" type="number" min="0" max="100" value="${esc(e.value)}" style="width:80px"></td><td><button class="b d sm" data-qx="${k}${i}">حذف</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">لا توجد إضافات لهذا العام.</td></tr>'}
+      <table style="margin-top:10px"><thead><tr><th>درجات مضافة لهذا العام (الوصف / رقم القرار)</th><th>عدد الدرجات</th>${m?'':'<th>الدور</th>'}<th></th></tr></thead><tbody>
+        ${Q.extras.map((e,i)=>`<tr><td><input data-qe="${k}${i}" value="${esc(e.label)}" style="width:100%"></td><td><input data-qv="${k}${i}" type="number" min="0" max="100" value="${esc(e.value)}" style="width:80px"></td>${m?'':`<td><select data-qr="${k}${i}">${opt(0,'الدورين',e.round||0)}${opt(1,'الدور الأول فقط',e.round||0)}${opt(2,'الدور الثاني فقط',e.round||0)}</select></td>`}<td><button class="b d sm" data-qx="${k}${i}">حذف</button></td></tr>`).join('') || `<tr><td colspan="${m?3:4}" class="muted">لا توجد إضافات لهذا العام.</td></tr>`}
       </tbody></table>
-      <div class="bar" style="margin-top:10px"><button class="b s" data-qa="${k}">+ إضافة درجات قرار</button><span class="tag t-pri" style="font-size:14px">المجموع للطالب: ${qPoolOf(m)} درجة</span></div></section>`; }).join('')}</div>
+      <div class="bar" style="margin-top:10px"><button class="b s" data-qa="${k}">+ إضافة درجات قرار</button><span class="tag t-pri" style="font-size:14px">للطالب: ${esc(qPoolTxt(m))}</span></div></section>`; }).join('')}</div>
     <section class="card" style="margin-top:14px"><h3>معدل البقاء</h3>
       <p class="muted">المعدل الذي يجب أن يحققه الطالب في نهاية السنة ليبقى في مدارس المتميزين أو المتفوقين: مجموع الدرجات النهائية ÷ عددها، <b>دون تقريب للكسور</b>. يتغير كل عام، ويُطبَّق على الصفوف غير المنتهية. قائمة من لم يحققه في الطباعة ← سجل القرارات.</p>
       ${frow('المدرسة من مدارس','', `<select id="stK">${opt('mm','المتميزين',stayKind())}${opt('mt','المتفوقين',stayKind())}</select>`)}
@@ -5199,8 +5245,10 @@ function vSettings(){
   $$('[data-qb]').forEach(i=>i.onchange=()=>{ const {Q,cat}=QK(i.dataset.qb), o=Q.base; Q.base = Math.max(0, Number(i.value)||0); audit('درجات القرار', {d:`${cat} — الأساسية: ${o} ← ${Q.base}`}); save(); render(); });
   $$('[data-qe]').forEach(i=>i.onchange=()=>{ const {Q,i:n}=QK(i.dataset.qe); Q.extras[n].label=i.value.trim(); save(); });
   $$('[data-qv]').forEach(i=>i.onchange=()=>{ const {Q,i:n,cat}=QK(i.dataset.qv), e=Q.extras[n], o=e.value; e.value=Math.max(0, Number(i.value)||0); audit('درجات القرار', {d:`${cat} — ${e.label}: ${o} ← ${e.value}`}); save(); render(); });
+  const RN = ['الدورين','الدور الأول فقط','الدور الثاني فقط'];
+  $$('[data-qr]').forEach(i=>i.onchange=()=>{ const {Q,i:n,cat}=QK(i.dataset.qr), e=Q.extras[n], o=e.round||0; e.round=[1,2].includes(+i.value)?+i.value:0; audit('درجات القرار', {d:`${cat} — ${e.label}: ${RN[o]} ← ${RN[e.round]}`}); save(); render(); });
   $$('[data-qx]').forEach(b=>b.onclick=async ()=>{ const {Q,i:n,cat}=QK(b.dataset.qx); if (await uiConfirm('حذف هذه الإضافة؟')){ audit('درجات القرار', {d:`${cat} — حذف ${Q.extras[n].label}`}); Q.extras.splice(n,1); save(); render(); } });
-  $$('[data-qa]').forEach(b=>b.onclick=()=>{ const k=b.dataset.qa, {Q}=QK(k+'0'); Q.extras.push({label:'قرار العام '+DB.settings.year, value:0}); save(); render(); setTimeout(()=>$('[data-qv="'+k+(Q.extras.length-1)+'"]')?.focus(),50); });
+  $$('[data-qa]').forEach(b=>b.onclick=()=>{ const k=b.dataset.qa, {Q}=QK(k+'0'); Q.extras.push({label:'قرار العام '+DB.settings.year, value:0, round:0}); save(); render(); setTimeout(()=>$('[data-qv="'+k+(Q.extras.length-1)+'"]')?.focus(),50); });
   const move=(i,d)=>{ const a=DB.subjects; [a[i],a[i+d]]=[a[i+d],a[i]]; save(); render(); };
   $$('[data-up]').forEach(b=>b.onclick=()=>move(+b.dataset.up,-1));
   $$('[data-dn]').forEach(b=>b.onclick=()=>move(+b.dataset.dn,1));
