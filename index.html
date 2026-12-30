@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-jN1IjDC0XHtm+X37Mn31AdTHPrMCM/WsIuHhxI53tVk=' 'sha256-WLecBP4tKqb6tZqYLmC756FBOv6183ed0aFLnpiJRmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="qs-sig" content="j5HvcYcVX5WYz5kRVyBkn/EhoQ7RtyN1CQ0vZS3p07gp9eyHqNxdabrWaHD8s/Bazhc9egRksxu2ooPMR8u0pw==">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-uXnrkcGm+LbLUQ4Gp7izC62onlzXdZpCyeH5OGO33zo=' 'sha256-f62/QJ91U030g2f85b5u5Dy4LqRkpxVh50gihVyRQGM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="qs-sig" content="MjH8w5Te4rQjiYIJ8HD9C2w30BTjZA6bLRozcxGa9+qU/moT90Ew8yaDSAhUWgFYkyFCMKa+y32aX7GC11N8Bg==">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5d8c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -872,6 +872,8 @@ body #print#print .rpt .rb-crit{color:#c0392b!important}body #print#print .rpt .
 body #print#print .rpt .rb-info{color:#2e7d9a!important}body #print#print .rpt .rb-good{color:#2e7d32!important}
   .helpol li.relv{list-style:none;margin-top:10px;padding-top:8px;border-top:1px solid var(--line,#ddd);font-size:14px}
   .ig-ok{color:#1b7a3a}.ig-bad{color:#b3261e}.ig-wait{color:#777}
+  .updbar{position:fixed;inset-inline:0;bottom:0;z-index:90;background:#fff7e0;border-top:2px solid #e0a800;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px;flex-wrap:wrap}
+  @media print{.updbar{display:none!important}}
 </style>
 </head>
 <body>
@@ -2777,7 +2779,7 @@ const HELP = {
    كل إصدار يُوقَّع رقمياً (ECDSA P-256) بمفتاح خاص لا يوجد في الملف. التوقيع في <meta name="qs-sig">.
    الموقَّع: سياسة CSP، وكل السكربتات، وكل أنماط الرأس، وسكربتات قالب الخريطة الامتحانية وأنماطه.
    أي تعديل على أي منها بعد التوقيع يجعل التحقق يفشل فيظهر «مُعدَّل»؛ وإلا «أصلي». */
-const REL = {n:58, date:'30 كانون الأول 2026'};
+const REL = {n:59, date:'30 كانون الأول 2026'};
 const SIGPUB = 'BE/8ax3q+Zt3Uxa/HLDWKadhVtPSrp5Qltfahx6wPYUXBKslBDq42+jhYrDZ6IZk4RFVFmQa5XMBAfFDsqyYtRE=';
 function codeText(){
   const P = [document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || ''];
@@ -6775,8 +6777,20 @@ if ((location.protocol==='https:' || location.hostname==='localhost') && 'servic
   fetch('manifest.webmanifest',{method:'HEAD'}).then(r=>{ if(!r.ok) return;
     const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest'; document.head.appendChild(l);
     const a=document.createElement('link'); a.rel='apple-touch-icon'; a.href='icon-180.png'; document.head.appendChild(a);
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
   }).catch(()=>{});
+  /* التحقق من وجود إصدار أحدث على الموقع: يُقرأ رقم الإصدار من index.html على الخادم مباشرة (بلا ذاكرة مؤقتة).
+     إن كان أحدث من المفتوح يظهر شريط «إعادة التحميل»، وإن كان أقدم يظهر تنبيه بأن الموقع لم يُحدَّث. */
+  setTimeout(()=>{ fetch(location.pathname.replace(/[^/]*$/,'') + 'index.html', {cache:'no-store'}).then(r=>r.ok ? r.text() : '').then(t=>{
+    const m = /const REL = \{n:(\d+),/.exec(t); if (!m) return;
+    const srv = +m[1], mine = REL.n; if (srv === mine) return;
+    const bar = document.createElement('div'); bar.className = 'updbar';
+    bar.textContent = srv > mine ? `يتوفر على الموقع الإصدار ${srv} (المفتوح الآن ${mine}). ` : `تنبيه: الملف المرفوع على الموقع هو الإصدار ${srv}، وهو أقدم من هذا الإصدار ${mine}. ارفع الملفات الجديدة إلى الموقع.`;
+    if (srv > mine){ const b = document.createElement('button'); b.className = 'b sm'; b.textContent = 'إعادة التحميل';
+      b.onclick = async ()=>{ try{ const ks = await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); const rg = await navigator.serviceWorker.getRegistration(); if (rg) await rg.update(); }catch(e){} location.reload(); };
+      bar.appendChild(b); }
+    const x = document.createElement('button'); x.className = 'b g sm'; x.textContent = '✕'; x.setAttribute('aria-label','إغلاق'); x.onclick = ()=>bar.remove(); bar.appendChild(x);
+    document.body.appendChild(bar); }).catch(()=>{}); }, 1500);
 }
 </script>
 </body>
