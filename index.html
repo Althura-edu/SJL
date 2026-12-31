@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-uXnrkcGm+LbLUQ4Gp7izC62onlzXdZpCyeH5OGO33zo=' 'sha256-f62/QJ91U030g2f85b5u5Dy4LqRkpxVh50gihVyRQGM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="qs-sig" content="MjH8w5Te4rQjiYIJ8HD9C2w30BTjZA6bLRozcxGa9+qU/moT90Ew8yaDSAhUWgFYkyFCMKa+y32aX7GC11N8Bg==">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-bWgBXL8eJGuvpSFewX6icovkz6TyizHZzwPI6kGBzVI=' 'sha256-pwAoYjLNmdUbof4a4/vonR4pwguhoY/GV8dV3OcDlbQ=' 'sha256-f62/QJ91U030g2f85b5u5Dy4LqRkpxVh50gihVyRQGM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="qs-sig" content="1XgTflNEHkf7ZSyNwR1j3cDSFp61LiEDVl/XkAiT7MvFijKJgOm4vpqjuPim74BhOPCcDfbhIrro0kGXfzeFLw==">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f5d8c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -76,6 +76,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 #print table.pgm>thead>tr>td,#print table.pgm>tfoot>tr>td,#print table.pgm>tbody>tr>td.pgc{border:0!important;padding-top:0;padding-bottom:0;text-align:start;vertical-align:top}
 @media print{
   body{background:#fff}
+  /* لا صفحة بيضاء بعد آخر صفحة */
+  html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important}
+  #print > .pgx:last-child, #print > :last-child{break-after:auto!important;page-break-after:auto!important}
   .no-print{display:none!important}
   #print{display:block}
 }
@@ -91,9 +94,46 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .tr-hd .c{text-align:center;font-size:17px}
 .tr th{font-size:12px;line-height:1.2}
 .tr tbody td{height:var(--trh,7.6mm);font-size:15px;font-weight:700}
-.trp{height:277mm;overflow:hidden;display:flex;flex-direction:column}
-.trp .tr-hd{margin-bottom:6px}
-.trp-f{margin-top:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding-top:10px}
+.trp{height:268mm;overflow:hidden;display:flex;flex-direction:column}
+.trp .tr-hd{margin-bottom:4px;display:grid;grid-template-columns:1fr auto 1fr;column-gap:5mm;align-items:baseline;white-space:nowrap;font-size:14px;line-height:1.3}
+.trp .tr-hd .hc{text-align:center}
+.trp .tr-hd .yr{text-align:left}
+.tr-h1{text-align:center;font-weight:800;font-size:16px;margin-bottom:3px}
+.tr-hd .hc .ttl{font-size:inherit}
+.trp .tw{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.trp .tw table{flex:none}
+table.tr{table-layout:fixed}
+table.tr th .v{writing-mode:vertical-rl;transform:rotate(180deg);margin:auto;white-space:normal;max-height:30mm;line-height:1.15}
+table.tr thead tr:first-child th.gh,table.tr thead tr:first-child th.sqh{height:30mm}
+table.tr th.sqh{width:8mm}table.tr th.gh{width:10.5mm}table.tr th.dh{width:10mm}table.tr th.wh{width:22mm}table.tr th.nth{width:18mm}
+.tr tbody td{height:auto}
+.tr tbody td.gw{font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;line-height:1.1}
+#print .trp .tw .tr tbody tr{height:6.8mm}
+#print .trp .tr tbody td{padding-top:0;padding-bottom:0;line-height:1.1}
+/* الاسم الطويل ينزل إلى سطر ثانٍ داخل ارتفاع السطر نفسه */
+#print .trp .tr tbody td.n{line-height:1.05}
+.tr tbody tr.st td{font-weight:800}
+.tr tbody tr.st td.n{text-align:right;padding-right:4px}
+.trp-f{margin-top:4mm;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding-top:2px;flex:none}
+/* غلاف سجل المدرس */
+.trc{height:268mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.trc-top{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:6mm}
+.trc-top img{height:34mm}
+.trc-sch{font-size:26px;font-weight:800;line-height:1.5;border:3px double #000;border-radius:10px;padding:6mm 12mm}
+.trc-sch small{font-size:18px}
+.trc-t1{font-size:44px;font-weight:800;margin-top:16mm}
+.trc-t2{font-size:40px;font-weight:800;margin-top:4mm}
+.trc-t3{font-size:30px;font-weight:700;margin-top:6mm}
+.trc-t4{font-size:26px;font-weight:700;margin-top:14mm;text-decoration:underline}
+table.trc-tch{margin-top:5mm;border-collapse:collapse;width:120mm}
+#print table.trc-tch td{border:0!important;font-size:19px;font-weight:700;text-align:right;padding:2.5mm 2mm;height:auto}
+#print table.trc-tch td.nm{border-bottom:1px dotted #000!important;width:75%}
+/* جدول النسب النهائية */
+.trf-t{text-align:center;font-size:22px;font-weight:800;margin:8mm 0 4mm;text-decoration:underline}
+.trf-t2{text-align:center;font-size:17px;font-weight:800;margin:9mm 0 3mm}
+table.trf-a tbody td,table.trf-b tbody td{height:12mm}
+table.trf-b tbody td.g{font-size:13px;line-height:1.2}
+.trf .trp-f{margin-top:auto}
 .trp-f .tf-r{text-align:right;padding-right:15mm;font-size:15px;font-weight:700}
 .trp-f .tf-l{text-align:left;padding-left:15mm;font-size:15px;font-weight:700;text-align:center;justify-self:end;margin-left:15mm;padding-left:0}
 .trp-f .tf-c{font-size:11px;text-align:center}
@@ -2779,7 +2819,7 @@ const HELP = {
    كل إصدار يُوقَّع رقمياً (ECDSA P-256) بمفتاح خاص لا يوجد في الملف. التوقيع في <meta name="qs-sig">.
    الموقَّع: سياسة CSP، وكل السكربتات، وكل أنماط الرأس، وسكربتات قالب الخريطة الامتحانية وأنماطه.
    أي تعديل على أي منها بعد التوقيع يجعل التحقق يفشل فيظهر «مُعدَّل»؛ وإلا «أصلي». */
-const REL = {n:59, date:'30 كانون الأول 2026'};
+const REL = {n:64, date:'31 كانون الأول 2026'};
 const SIGPUB = 'BE/8ax3q+Zt3Uxa/HLDWKadhVtPSrp5Qltfahx6wPYUXBKslBDq42+jhYrDZ6IZk4RFVFmQa5XMBAfFDsqyYtRE=';
 function codeText(){
   const P = [document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || ''];
@@ -3754,13 +3794,18 @@ function vPrints(){
     <div class="setl">
     <nav class="card setnav" aria-label="المطبوعات">${PT.map(([k,t,pp,d])=>`<button data-tab="${k}" class="${ST.prTab===k?'on':''}">${ico(k)}<span>${t}<small>${d}</small></span></button>`).join('')}<button data-go="exmap" class="lnk">${ico('nv_exmap')}<span>الخريطة الامتحانية ←<small>الأرقام وتوزيع الطلاب على القاعات</small></span></button></nav>
     <div class="setc">
-      ${pc('teacher','سجل المدرس','يُوزَّع على المدرس ليملأه. لكل شعبة صفحتان، والتسلسل مستمر عبر الشعب.',
+      ${pc('teacher','سجل المدرس','على نموذج سجل درجات المدرسين: غلاف لكل مادة، ثم صفحتان على الأقل لكل شعبة (25 سطراً في الصفحة) وفي آخرها المشتركون والناجحون والراسبون والنسبة المئوية، ثم جدول النسب النهائية لكل مرحلة. التسلسل مستمر عبر الشعب، والهوامش معكوسة.',
         `<label>المادة<select id="trSubj">${opt('*','كل المواد ('+trSubs.length+')',ST.trSubj)}${trSubs.map(x=>opt(x.id,x.name,ST.trSubj)).join('')}</select></label>
-         <label>المحتوى<select id="trMode">${opt('blank','فارغ (الأسماء فقط)')}${opt('half','حتى السعي السنوي')}${opt('full','كل الدرجات')}</select></label>`,
+         <label>المحتوى<select id="trMode">${opt('blank','فارغ (الأسماء فقط)')}${opt('half','حتى السعي السنوي')}${opt('full','كل الدرجات')}</select></label>
+         <label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="trCover" ${ST.trO?.cover??true?'checked':''}> الغلاف</label>
+         <label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="trFinal" ${ST.trO?.final??true?'checked':''}> جدول النسب النهائية</label>
+         <label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="trDist" ${ST.trO?.dist??trOptsDef().dist?'checked':''}> نسبة التميز</label>
+         <label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="trR2" ${ST.trO?.r2?'checked':''}> أعمدة الدور الثاني</label>`,
         `<button class="b" id="pTr" ${dis}>طباعة</button><button class="b s" id="wTr" ${dis}>تنزيل Word</button>`)}
-      ${pc('central','السجل الوسطي','غلاف، ثم فهرس الأسماء، ثم صفحة لكل طالب بتسلسل ثابت. «فارغ» لنماذج تُملأ يدوياً.',
+      ${pc('central','السجل الوسطي','غلاف، ثم فهرس الأسماء، ثم صفحة لكل طالب بتسلسل ثابت. «فارغ» لنماذج تُملأ يدوياً. و«أوراق فارغة إضافية» تُلحق بآخره أوراقاً بلا أسماء لطلبة يُضافون لاحقاً.',
         `<label>المحتوى<select id="cMode">${opt('full','مع الدرجات')}${opt('blank','فارغ')}</select></label>
-         <label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="cCover" checked> الغلاف</label><label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="cIndex" checked> الفهرس</label>`,
+         <label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="cCover" checked> الغلاف</label><label class="chk" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="cIndex" checked> الفهرس</label>
+         <label title="أوراق طالب فارغة في آخر السجل، بكل مواد الصف، ورقمها يكمل التسلسل بعد آخر طالب">أوراق فارغة إضافية<input type="text" id="cExtra" value="${ST.cExtra||0}" style="width:90px" inputmode="numeric" pattern="[0-9٠-٩]*" maxlength="3"></label>`,
         `<button class="b" id="pCen" ${dis}>طباعة</button><button class="b s" id="wCen" ${dis}>تنزيل Word</button>`,
         '<div class="legend" style="margin-top:0">هوامش معكوسة: الهامش العلوي 1.9 سم، وهامش التوثيق 2.5 سم يميناً في الفردية ويساراً في الزوجية.</div>')}
       ${pc('card','بطاقة التبليغ','تُسلَّم للطالب لتبليغه بدرجاته. الصف والشعبة من الأعلى.',
@@ -3794,11 +3839,14 @@ function vPrints(){
   $$('.setnav [data-tab]').forEach(b=>b.onclick=()=>{ ST.prTab=b.dataset.tab; keepView(); $$('.setnav [data-tab]').forEach(x=>x.classList.toggle('on', x===b)); $$('.stab-p').forEach(p=>p.classList.toggle('on', p.dataset.tab===ST.prTab)); });
   $('#pfBtn') && ($('#pfBtn').onclick = styleEditor);
   $('#trSubj').onchange = e=>{ ST.trSubj = e.target.value; keepView(); };
+  const trO = () => (ST.trO = {cover:$('#trCover').checked, final:$('#trFinal').checked, dist:$('#trDist').checked, r2:$('#trR2').checked});
   $('#pTr').onclick = ()=>{
     const subs = ST.trSubj==='*' ? clsSubjects(cls) : [subjById(ST.trSubj)].filter(Boolean);
     /* هامش التوثيق الأيمن 1.5 سم */
-    printDoc(`<style>@page{size:A4 portrait;margin:9mm 15mm 9mm 9mm}</style>` + subs.map(s=>teacherRecord(cls, s, $('#trMode').value)).join(''));
+    printDoc(`<style>@page{size:A4 portrait;margin:19mm 9mm 9mm 9mm}</style>` + subs.map(s=>teacherRecord(cls, s, $('#trMode').value, trO())).join(''));
   };
+  const cExtra = () => { const v = Math.max(0, Math.min(500, parseInt(arDig($('#cExtra').value), 10) || 0)); ST.cExtra = v; return v; };
+  $('#cExtra').onchange = () => { $('#cExtra').value = cExtra(); };
   $('#pCen').onclick = ()=>{
     const blank = $('#cMode').value==='blank', seq = seqMap(ST.cls);
     /* هوامش معكوسة: هامش علوي 1.9 سم، وهامش التوثيق 2.5 سم يميناً في الصفحات الفردية ويساراً في الزوجية */
@@ -3806,17 +3854,19 @@ function vPrints(){
     if ($('#cCover').checked) pages.push(coverPage(cls));
     if ($('#cIndex').checked) pages.push(...indexPages(cls, list, seq));
     pages.push(...list.map(s=>studentPage(s, {blank, seq:seq[s.id]})));
+    const B = blankStudents(cls, cExtra(), seq);
+    pages.push(...B.list.map(s=>studentPage(s, {blank:true, seq:B.seq[s.id]})));
     const noPb = h => h.replace(/class="(cover|sp) pb"/, 'class="$1"');
     printDoc(`<style>@page{size:A4 portrait;margin:19mm 9mm 9mm 9mm}</style>` + pages.map((h,i)=>`<div class="mpage cen ${i%2?'even':'odd'} pb">${noPb(h)}</div>`).join(''));
   };
   const busy = async (btn, fn) => { const t=btn.textContent; btn.disabled=true; btn.textContent='جارٍ التجهيز…'; try { await fn(); toast('تم تنزيل ملف Word'); } catch(e){ uiAlert('تعذّر إنشاء ملف Word: '+e.message); } btn.disabled=false; btn.textContent=t; };
   $('#wTr').onclick = e => busy(e.target, async ()=>{
     const subs = ST.trSubj==='*' ? clsSubjects(cls) : [subjById(ST.trSubj)].filter(Boolean);
-    const blob = await teacherRecordDocx(cls, subs, $('#trMode').value);
+    const blob = await teacherRecordDocx(cls, subs, $('#trMode').value, trO());
     downloadBlob(fileSafe(`سجل المدرس - ${cls.name}${ST.sec?' ('+ST.sec+')':''} - ${subs.length>1?'كل المواد':subs[0].name}.docx`), blob);
   });
   $('#wCen').onclick = e => busy(e.target, async ()=>{
-    const blob = await centralDocx(cls, list, {blank:$('#cMode').value==='blank', cover:$('#cCover').checked, index:$('#cIndex').checked});
+    const blob = await centralDocx(cls, list, {blank:$('#cMode').value==='blank', cover:$('#cCover').checked, index:$('#cIndex').checked, extra:cExtra()});
     downloadBlob(fileSafe(`السجل الوسطي - ${cls.name}${ST.sec?' ('+ST.sec+')':''}.docx`), blob);
   });
   const hdr = t => `<div class="lh" style="text-align:center;font-weight:700;font-size:17px;margin-bottom:8px">${esc(schoolLine())}<br>${t} — ${esc(cls.name)}${ST.sec?' ( '+esc(ST.sec)+' )':''} — العام الدراسي ${esc(AR(DB.settings.year))}</div>`;
@@ -5053,34 +5103,120 @@ const QREG_CSS = `<style>@page{size:A4 portrait;margin:10mm}
 const schoolLine = () => [DB.settings.type, DB.settings.school].filter(Boolean).join(' ');
 const logoImg = () => DB.settings.logo ? `<img src="${esc(DB.settings.logo)}" alt="">` : '';
 
-function teacherRecord(cls, subj, mode){
-  /* كل شعبة تبدأ في صفحة جديدة وتأخذ صفحتين، والتسلسل مستمر عبر الشعب (مطابق لفهرس السجل الوسطي) */
-  const seq = seqMap(cls.id);
+/* ================= سجل المدرس (على نموذج سجل درجات المدرسين في المدارس المتوسطة والثانوية) =================
+   لكل مادة: غلاف ← صفحات كل شعبة (25 سطراً في الصفحة، صفحتان على الأقل، التسلسل مستمر عبر الشعب)،
+   وفي آخر كل شعبة: المشتركون، الناجحون، الراسبون، النسبة المئوية (ونسبة التميز لمدارس المتميزين والمتفوقين)
+   ← «جدول النسب النهائية» لكل مرحلة (عمود) على مستوى الصف ثم لكل شعبة. هوامش معكوسة كالسجل الوسطي. */
+const TR_ROWS = 25;
+const trTakes = (st, subj) => disEx(st.id, subj.id) || takes(st.id, subj);
+const AR_U = ['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+const AR_T = ['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+/* الدرجة كتابةً: 0–100 (خمسة وسبعون، مائة)، والغائب «غائب» */
+function numWordsAr(v){
+  if (v===ABS) return 'غائب';
+  const n = Math.round(Number(v)); if (v==null || v==='' || !Number.isFinite(n) || n<0) return '';
+  if (n>=100) return n===100 ? 'مائة' : String(n);
+  if (n<20) return AR_U[n];
+  const t = Math.floor(n/10), u = n%10;
+  return u ? `${AR_U[u]} و${AR_T[t]}` : AR_T[t];
+}
+const trOptsDef = () => ({cover:true, final:true, dist:/متميز|متفوق/.test(DB.settings.school||''), r2:false});
+function trCols(o){
+  return [['a1','معدل الفصل الأول'],['mid','نصف السنة'],['a2','معدل الفصل الثاني'],['sai','درجة السعي السنوي'],['fin','درجة امتحان آخر السنة'],['final','الدرجة النهائية']]
+    .concat(o.r2 ? [['sec','درجة الإكمال'],['final2','الدرجة النهائية بعد الإكمال']] : []);
+}
+/* إحصاء مرحلة (عمود) لمجموعة طلبة في مادة: المشتركون من لهم درجة فيها (الغائب مشترك راسب، والمعفى من الامتحان النهائي ليس مشتركاً فيه) */
+function trStat(list, cls, subj, k){
+  const vals = [];
+  list.forEach(st=>{ if (disEx(st.id, subj.id) || !trTakes(st, subj)) return; const c = calcFor(st.id, subj.id, cls);
+    if (k==='fin' && c.exempt) return;
+    const v = c.ab?.[k] ? 0 : c[k]; if (v==null || v==='' || !Number.isFinite(Number(v))) return; vals.push(Number(v)); });
+  const n = vals.length, pass = vals.filter(v=>v>=PM()).length, T = stayMin();
+  return {n, pass, fail:n-pass, pct: n ? pass/n*100 : null, dist: n ? vals.filter(v=>v>=T).length/n*100 : null, T};
+}
+const trPct = x => x==null ? '' : AR((Math.round(x*10)/10).toString()) + '%';
+function trStatRows(o){
+  const L = [['n','المشتركون'],['pass','الناجحون'],['fail','الراسبون'],['pct','النسبة المئوية']];
+  if (o.dist) L.push(['dist', 'نسبة التميز']);
+  return L;
+}
+const trCell = (S, key) => S[key]==null ? '' : (key==='pct' || key==='dist') ? trPct(S[key]) : AR(S[key]);
+function trTeachers(cls, subj, secs){ return secs.map(sc=>({sec:sc, t:teacherOf(cls.id, subj.id, sc)})); }
+function trCover(cls, subj, secs){
+  const s = DB.settings, T = trTeachers(cls, subj, secs);
+  return `<div class="trc">
+    <div class="trc-top"><div class="trc-sch">${trCoverSchool().map(esc).join('<br>')}${s.gender?`<br><small>${esc(s.gender)}</small>`:''}</div>${logoImg()}</div>
+    <div class="trc-t1">سجل درجات</div>
+    <div class="trc-t2 sb">مادة ${esc(subj.name)}</div>
+    <div class="trc-t3 lb">للصف</div>
+    <div class="trc-t2 cl">${esc(cls.name)}</div>
+    <div class="trc-t3 yr">للعام الدراسي ${esc(AR(s.year))}</div>
+    <div class="trc-t4">مدرسو المادة</div>
+    <table class="trc-tch">${T.map(x=>`<tr><td>الشعبة ( ${esc(x.sec)} )</td><td class="nm">${x.t?esc(x.t):'&nbsp;'}</td></tr>`).join('')}</table>
+  </div>`;
+}
+/* اسم المدرسة دون تكرار نوعها إن كان الاسم يبدأ به (ثانوية ثانوية …) */
+function trCoverSchool(){ const s = DB.settings, t = (s.type||'').trim(), n = (s.school||'').trim(); return t && !n.startsWith(t) ? [t, n] : [n]; }
+function trSchool(){ const s = DB.settings, t = (s.type||'').trim(), n = (s.school||'').trim(); return t && !n.startsWith(t) ? t+' '+n : n; }
+function trHead(cls, subj, sec){
+  const s = DB.settings;
+  return `<div class="tr-h1">سجل درجات المدرسين في المدارس المتوسطة والثانوية</div>
+    <div class="tr-hd"><div class="hs">${esc(trSchool())}</div><div class="hc">الصف ${esc(cls.name)} ( ${esc(sec)} ) &nbsp; الموضوع: <span class="ttl">${esc(subj.name)}</span></div><div class="yr">العام الدراسي ${esc(AR(s.year))}</div></div>`;
+}
+function trThead(cols, o){
+  const v = t => `<div class="v">${t}</div>`;
+  return `<thead><tr><th rowspan="2" class="sqh">${v('التسلسل')}</th><th rowspan="2" style="width:${o.r2?42:50}mm">اسم الطالب</th>
+    ${cols.map(([k,t])=>k==='final' ? `<th colspan="2">${t}</th>` : `<th rowspan="2" class="gh">${v(t)}</th>`).join('')}<th rowspan="2" class="nth">الملاحظات</th></tr>
+    <tr><th class="dh">رقماً</th><th class="wh">كتابةً</th></tr></thead>`;
+}
+function teacherRecord(cls, subj, mode, o0={}){
+  const o = {...trOptsDef(), ...o0};
+  const seq = seqMap(cls.id), cols = trCols(o), blank = mode==='blank';
   const show = k => mode==='full' || (mode==='half' && ['a1','mid','a2','sai'].includes(k));
-  const cols = ['a1','mid','a2','sai','fin','final','sec','final2'];
-  const secs = (ST.sec ? [ST.sec] : secsOf(cls.id)).filter(x=>studentsOf(cls.id, x).length);
-  const head = sec => `<div class="tr-hd">
-      <div class="hs" style="text-align:right">${esc(DB.settings.type)}<br>${esc(DB.settings.school)}</div>
-      <div class="c"><span class="ttl">سجل درجات المادة: ${esc(subj.name)}</span><br><span class="yr">للعام الدراسي: ${esc(AR(DB.settings.year))}</span></div>
-      <div class="hc">الصف: ${esc(secLabel(cls, sec))}</div></div>`;
-  const thead = `<thead><tr><th style="width:8mm">ت</th><th style="width:52mm">اسم الطالب</th><th>معدل الفصل الأول</th><th>درجة نصف السنة</th><th>معدل الفصل الثاني</th><th>معدل السعي السنوي</th>
-      <th>درجة نهاية السنة</th><th>الدرجة النهائية</th><th>درجة الدور الثاني</th><th>الدرجة النهائية</th><th style="width:24mm">ملاحظات</th></tr></thead>`;
+  const secs = (ST.sec ? [ST.sec] : secsOf(cls.id)).filter(x=>studentsOf(cls.id, x).filter(st=>trTakes(st, subj)).length);
+  const SR = trStatRows(o), nC = cols.length + 1;   /* الدرجة النهائية عمودان */
+  const gcell = (c, k) => { if (!show(k)) return ''; if (k==='fin' && c.exempt) return '<span style="font-size:11px">معفى</span>';
+    return GW(c.ab?.[k] ? ABS : c[k]); };
   const row = st => { const c = calcFor(st.id, subj.id, cls);
-    if (disEx(st.id, subj.id)) return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td><td class="g" colspan="${cols.length}">معفى</td><td class="nt">${esc(st.notes)}</td></tr>`;
-    return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td>${cols.map(k=>`<td class="g">${show(k) ? (k==='fin' && c.exempt ? '<span style="font-size:12px">معفى</span>' : GW(c.ab?.[k] ? ABS : c[k])) : ''}</td>`).join('')}<td class="nt">${esc(st.notes)}</td></tr>`; };
-  const pages = [];
+    if (disEx(st.id, subj.id)) return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td><td class="g" colspan="${nC}">معفى</td><td class="nt">${esc(st.notes)}</td></tr>`;
+    return `<tr><td class="sq">${AR(seq[st.id])}</td><td class="n">${esc(st.name)}</td>${cols.map(([k])=>k==='final'
+        ? `<td class="g">${gcell(c,k)}</td><td class="gw">${show(k) ? esc(numWordsAr(c.ab?.final ? ABS : c.final)) : ''}</td>` : `<td class="g">${gcell(c,k)}</td>`).join('')}<td class="nt">${esc(st.notes)}</td></tr>`; };
+  const empty = `<tr><td class="sq"></td><td class="n"></td>${'<td class="g"></td>'.repeat(nC)}<td class="nt"></td></tr>`;
+  const statRow = (S, key, lab) => `<tr class="st"><td class="sq"></td><td class="n">${lab}</td>${cols.map(([k])=>`<td class="g"${k==='final'?' colspan="2"':''}>${!blank && show(k) ? trCell(S[k], key) : ''}</td>`).join('')}<td class="nt"></td></tr>`;
+  const thead = trThead(cols, o);
+  const out = [];
+  if (o.cover) out.push(trCover(cls, subj, secs));
   secs.forEach(sec=>{
-    const list = studentsOf(cls.id, sec);
-    const nPages = Math.max(2, Math.ceil(list.length/44));
-    const per = Math.ceil(list.length / nPages);
-    const rh = Math.max(5.2, Math.min(9.5, 222 / per)).toFixed(2);
-    for (let i=0;i<nPages;i++){
-      const part = list.slice(i*per, (i+1)*per);
-      pages.push(`<div class="trp pb">${head(sec)}<table class="tr" style="--trh:${rh}mm">${thead}<tbody>${part.map(row).join('')}</tbody></table>
-        <div class="trp-f"><div class="tf-r">اسم المدرس</div><div class="tf-c">الشعبة ( ${esc(sec)} ) — الصفحة ${AR(i+1)} من ${AR(nPages)}</div><div class="tf-l">${esc(DB.settings.principal)}<br>المدير</div></div></div>`);
+    const list = studentsOf(cls.id, sec).filter(st=>trTakes(st, subj));
+    const nPages = Math.max(2, Math.ceil((list.length + SR.length) / TR_ROWS));
+    const S = {}; cols.forEach(([k])=>S[k] = trStat(list, cls, subj, k));
+    const tch = teacherOf(cls.id, subj.id, sec);
+    for (let i=0; i<nPages; i++){
+      const last = i===nPages-1, cap = last ? TR_ROWS - SR.length : TR_ROWS;
+      const part = list.slice(i*TR_ROWS, i*TR_ROWS + cap);
+      const fill = Math.max(0, cap - part.length);
+      const body = part.map(row).join('') + empty.repeat(fill) + (last ? SR.map(([key,lab])=>statRow(S, key, lab)).join('') : '');
+      out.push(`<div class="trp">${trHead(cls, subj, sec)}<div class="tw"><table class="tr">${thead}<tbody>${body}</tbody></table></div>
+        <div class="trp-f"><div class="tf-r">مدرس المادة${tch?`<br>${esc(tch)}`:''}</div><div class="tf-c"></div><div class="tf-l">${esc(DB.settings.principal)}<br>المدير</div></div></div>`);
     }
   });
-  return pages.join('');
+  if (o.final && secs.length) out.push(trFinalPage(cls, subj, secs, cols, o, show, blank));
+  return out.map(h=>`<div class="mpage cen odd pb">${h}</div>`).join('');
+}
+/* الصفحة الأخيرة: جدول النسب النهائية لكل مرحلة على مستوى الصف، ثم نسبة النجاح لكل شعبة في كل مرحلة */
+function trFinalPage(cls, subj, secs, cols, o, show, blank){
+  const all = secs.flatMap(sc=>studentsOf(cls.id, sc).filter(st=>trTakes(st, subj)));
+  const SR = trStatRows(o), S = {}; cols.forEach(([k])=>S[k] = trStat(all, cls, subj, k));
+  const H = cols.map(([k,t])=>`<th class="gh"><div class="v">${t}</div></th>`).join('');
+  const cell = (k, key) => !blank && show(k) ? trCell(S[k], key) : '';
+  const bySec = secs.map(sc=>{ const L = studentsOf(cls.id, sc).filter(st=>trTakes(st, subj)); return {sc, S:Object.fromEntries(cols.map(([k])=>[k, trStat(L, cls, subj, k)]))}; });
+  return `<div class="trp trf">${trHead(cls, subj, secs.length>1 ? 'كل الشعب' : secs[0])}
+    <div class="trf-t">جدول النسب النهائية</div>
+    <table class="tr trf-a"><thead><tr><th style="width:40mm"></th>${H}<th class="nth">الملاحظات</th></tr></thead>
+      <tbody>${SR.map(([key,lab])=>`<tr class="st"><td class="n">${lab}</td>${cols.map(([k])=>`<td class="g">${cell(k,key)}</td>`).join('')}<td class="nt"></td></tr>`).join('')}</tbody></table>
+    ${secs.length>1 ? `<div class="trf-t2">نسبة النجاح في كل شعبة (الناجحون / المشتركون)</div>
+    <table class="tr trf-b"><thead><tr><th style="width:40mm">الشعبة</th>${H}</tr></thead>
+      <tbody>${bySec.map(x=>`<tr><td class="n">( ${esc(x.sc)} )${teacherOf(cls.id, subj.id, x.sc)?`<br><small>${esc(teacherOf(cls.id, subj.id, x.sc))}</small>`:''}</td>${cols.map(([k])=>`<td class="g">${!blank && show(k) && x.S[k].n ? `${trPct(x.S[k].pct)}<br><small>${AR(x.S[k].pass)} / ${AR(x.S[k].n)}</small>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}</div>`;
 }
 
 function coverPage(cls){
@@ -5095,8 +5231,20 @@ function indexPages(cls, list, seq, perPage=38){
   return chunks.map(ch=>`<table class="ix"><thead><tr><th style="width:8mm">ت</th><th>اسم الطالب</th><th style="width:22mm">الشعبة</th><th style="width:20mm">الملاحظات</th><th style="width:8mm">ت</th><th>اسم الطالب</th><th style="width:22mm">الشعبة</th><th style="width:20mm">الملاحظات</th></tr></thead>
     <tbody>${ch.map(p=>`<tr>${cell(p[0])}${cell(p[1])}</tr>`).join('')}</tbody></table>`);
 }
+/* أوراق فارغة في آخر السجل الوسطي (لطلبة يُضافون لاحقاً، كالمنقولين): كل ورقة بكل مواد الصف،
+   بلا اسم ولا درجات، ورقمها يكمل تسلسل الصف بعد آخر طالب فيه. */
+const BLANK_NAME = '..............................................';
+function blankStudents(cls, n, seq){
+  const used = Object.values(seq||{}).map(Number).filter(Number.isFinite);
+  let k = (used.length ? Math.max(...used) : 0);
+  const L = [], S = {};
+  for (let i=0; i<Math.max(0, Math.min(500, n|0)); i++){ const id = '__blank'+i; L.push({id, name:'', classId:cls.id, section:'', num:'', _blank:true}); S[id] = ++k; }
+  return {list:L, seq:S};
+}
+const blankResult = cls => ({rows: clsSubjects(cls).map(x=>({name:x.name, c:{}, counts:false})), kind:'', avg:null, r1:'', r2:''});
 function studentPage(st, {blank=false, seq=null, card=false}={}){
-  const cls = clsById(st.classId), r = studentResult(st), s=DB.settings, pm=PM();
+  if (st._blank) blank = true;
+  const cls = clsById(st.classId), r = st._blank ? blankResult(cls) : studentResult(st), s=DB.settings, pm=PM();
   const cols = [['a1','معدل الفصل الأول'],['mid','نصف السنة'],['a2','معدل الفصل الثاني'],['sai','درجة السعي السنوي'],['fin','درجة الامتحان النهائي'],['final','الدرجة النهائية'],['sec','درجة الاكمال'],['final2','الدرجة النهائية بعد الاكمال']];
   const KQ = {final:'finalQ', final2:'final2Q', sai: cls.ministerial ? 'saiQ' : 'sai'};
   const v = (c,k) => {
@@ -5117,7 +5265,7 @@ function studentPage(st, {blank=false, seq=null, card=false}={}){
     <div class="sp-top"><div class="r">إدارة<br>${esc(s.type)} ${esc(s.school)}</div>
       <div><h1>${card?'بطاقة تبليغ الطالب بدرجاته':'سجل درجات المدارس الثانوية'}</h1><div class="yr">للعام الدراسي ${esc(AR(s.year))}</div></div>
       <div class="l">${logoImg()}</div></div>
-    <div class="sp-info"><span>اسم الطالب: <u>${esc(st.name)}</u></span><span>الصف: <u>${esc(secLabel(cls, st.section))}</u></span><span>رقم القيد: ${st.num?`<u>${esc(AR(st.num))}</u>`:'__________'}</span></div>
+    <div class="sp-info"><span>اسم الطالب: ${st._blank ? BLANK_NAME : `<u>${esc(st.name)}</u>`}</span><span>الصف: <u>${esc(secLabel(cls, st._blank ? '      ' : st.section))}</u></span><span>رقم القيد: ${st.num?`<u>${esc(AR(st.num))}</u>`:'__________'}</span></div>
     <div class="tw"><table><thead><tr><th>الدروس</th>${cols.map(c=>`<th><div class="v">${c[1]}</div></th>`).join('')}<th>النتيجة</th></tr></thead><tbody>
       ${r.rows.filter(x=>!x.skip||x.dis).map(x=> x.dis ? `<tr><td class="n">${esc(x.name)}</td><td class="g" colspan="${cols.length}">${blank?'':'معفى'}</td><td class="res"></td></tr>` : `<tr><td class="n">${esc(x.name)}</td>${cols.map(([k])=>`<td class="g">${v(x.c,k)}</td>`).join('')}<td class="res">${blank||!perSubjRes(r)?'':subjResult(x.c, cls)}</td></tr>`).join('')}
       <tr class="tt"><td class="n">المجموع</td>${['a1','mid','a2','sai','fin','final'].map(k=>`<td>${sum(k)}</td>`).join('')}<td></td><td>${sumFinal2}</td><td class="res">${!blank&&r.avg!=null?'المعدل: '+AR(r.avg):''}</td></tr>
@@ -5163,9 +5311,9 @@ function printDoc(html){
   if (paged){
     nodes.forEach(e=>{ e.classList.remove('pb');
       const f = document.createElement('div'); f.className = 'pgx';
-      f.style.cssText = `width:${P.W}mm;height:${P.H-0.4}mm;padding:${P.t} ${P.r} ${P.b} ${P.l}`;
+      f.style.cssText = `width:${P.W}mm;height:${P.H-1}mm;padding:${P.t} ${P.r} ${P.b} ${P.l}`;
       e.replaceWith(f); f.appendChild(e); });
-    splitIndex(box);
+    splitIndex(box); fitRows(box);
     let i = 0; $$('#print .pgx > .mpage').forEach(m=>{ m.classList.toggle('odd', i%2===0); m.classList.toggle('even', i%2===1); i++; });
     const fs = $$('#print .pgx'); fs.forEach((f,k)=>f.classList.toggle('pb', k<fs.length-1));
   } else {
@@ -5175,6 +5323,26 @@ function printDoc(html){
     const pbs = $$('#print .pb'); if (pbs.length){ const last=pbs[pbs.length-1]; if (!last.nextElementSibling) last.classList.remove('pb'); }
   }
   setTimeout(()=>window.print(), 60);
+}
+/* سجل المدرس: ارتفاع الأسطر = (المساحة بين الرأس والتذييل − عناوين الأعمدة) ÷ عدد الأسطر، بالقياس الفعلي،
+   فيملأ الجدول الصفحة مهما كان ارتفاع العناوين العمودية، ولا يتجاوزها */
+function fitRows(box){
+ const tws = [...box.querySelectorAll('.pgx .trp .tw')]; if (!tws.length) return;
+  box.classList.add('measure');
+  try { /* رأس الصفحة سطر واحد متناسق: يُصغَّر خطه إن لم يتسع */
+    box.querySelectorAll('.pgx .trp .tr-hd').forEach(hd=>{ const kids = [...hd.children];
+      kids.forEach(k=>k.style.fontSize = ''); const base = kids.map(k=>parseFloat(getComputedStyle(k).fontSize)||14);
+      for (let r = 1; hd.scrollWidth > hd.clientWidth + 1 && r > 0.6; ){ r -= 0.04; kids.forEach((k,j)=>k.style.fontSize = (base[j]*r).toFixed(2) + 'px'); } });
+    tws.forEach(tw=>{ const t = tw.querySelector('table'); if (!t?.tBodies[0]) return;
+    const rows = [...t.tBodies[0].rows]; if (!rows.length) return;
+    rows.forEach(r=>r.style.height = '');
+    const h = (tw.getBoundingClientRect().height - (t.tHead?.getBoundingClientRect().height||0) - 1) / rows.length;
+    if (h <= 0) return;
+    rows.forEach(r=>r.style.height = h.toFixed(2) + 'px');
+    /* المتصفح يضيف الحدود إلى ارتفاع السطر: يُطرح الفرق المقيس */
+    const d = rows[0].getBoundingClientRect().height - h;
+    if (d > 0) rows.forEach(r=>r.style.height = Math.max(1, h - d).toFixed(2) + 'px'); }); }
+  finally { box.classList.remove('measure'); }
 }
 /* يقيس الفهرس داخل صفحته وينقل الأسطر الزائدة إلى صفحة فهرس جديدة بعدها، حتى يتسع كل جدول لصفحته */
 function splitIndex(box){
@@ -5204,6 +5372,15 @@ window.addEventListener('afterprint', ()=>{ $('#print').innerHTML=''; });
    الحقل غير المعدَّل يبقى بتنسيقه الأصلي (def)
    ===================================================================== */
 const PS = {
+  trcover: {label:'غلاف سجل المدرس', scope:'.trc', page:'a4', fields:[
+    ['school','اسم المدرسة','.trc-sch',{size:26,b:1}],
+    ['title','سجل درجات','.trc-t1',{size:44,b:1}],
+    ['subj','اسم المادة','.trc-t2.sb',{size:40,b:1}],
+    ['lbl','للصف','.trc-t3.lb',{size:30,b:1}],
+    ['cls','اسم الصف','.trc-t2.cl',{size:40,b:1}],
+    ['year','العام الدراسي','.trc-t3.yr',{size:30,b:1}],
+    ['tch','مدرسو المادة','.trc-t4',{size:26,b:1}],
+    ['secs','الشعب وأسماء المدرسين','table.trc-tch td',{size:19,b:1}]]},
   teacher: {label:'سجل المدرس', scope:'.trp', page:'a4', fields:[
     ['school','رأس المدرسة','.tr-hd .hs',{size:15,b:1}],
     ['title','عنوان السجل (اسم المادة)','.tr-hd .ttl',{size:17,b:1}],
@@ -5214,8 +5391,7 @@ const PS = {
     ['names','أسماء الطلبة','table.tr tbody td.n',{size:13,b:1}],
     ['grades','الدرجات','table.tr tbody td.g',{size:15,b:1}],
     ['notes','الملاحظات','table.tr tbody td.nt',{size:11,b:1}],
-    ['footer','اسم المدرس واسم المدير','.trp-f .tf-r, .trp-f .tf-l',{size:15,b:1}],
-    ['pageno','رقم الصفحة','.trp-f .tf-c',{size:11,b:0}]]},
+    ['footer','اسم المدرس واسم المدير','.trp-f .tf-r, .trp-f .tf-l',{size:15,b:1}]]},
   central: {label:'السجل الوسطي (صفحة الطالب)', scope:'.sp', page:'a4', fields:[
     ['school','رأس المدرسة','.sp-top .r',{size:15,b:1}],
     ['seq','رقم الصفحة (تسلسل الطالب) أعلى الصفحة','.sp .pno',{size:24,b:1}],
@@ -5314,7 +5490,8 @@ function styleEditor(){
     const none = '<div style="padding:40px;text-align:center;font:16px sans-serif;color:#666">أضف طلبة إلى هذا الصف لمعاينة هذا المطبوع.</div>';
     const hdr = `<div class="lh" style="text-align:center;font-weight:700;font-size:17px;margin-bottom:8px">${esc(schoolLine())}<br>النتائج النهائية — ${esc(cls?.name||'')} — العام الدراسي ${esc(AR(DB.settings.year))}</div>`;
     switch (ST.psDoc){
-      case 'teacher': { if (!list.length || !subj) return none; const parts = teacherRecord(cls, subj, 'full').split('<div class="trp pb">'); return '<div class="trp">' + parts[1]; }
+      case 'trcover': return subj ? trCover(cls, subj, secsOf(cls.id)) : none;
+      case 'teacher': { if (!list.length || !subj) return none; const h = teacherRecord(cls, subj, 'full', {cover:false, final:false}); const i = h.indexOf('<div class="trp">'), j = h.indexOf('<div class="mpage', i+5); return h.slice(i, j>0 ? j : undefined).replace(/<\/div>\s*$/, ''); }
       case 'central': return studentPage(st, {seq: seq[st.id]||1}).replace('class="sp pb"','class="sp"');
       case 'cover': return coverPage(cls).replace('class="cover pb"','class="cover"');
       case 'index': return list.length ? indexPages(cls, studentsOf(cls.id,''), seq)[0] : none;
@@ -5688,7 +5865,7 @@ function wTbl(colsMm, rows, o={}){
       let ci=0;
       return `<w:tr><w:trPr><w:cantSplit/>${r.h?`<w:trHeight w:val="${TW(r.h)}" w:hRule="${r.atLeast?'atLeast':'exact'}"/>`:''}${r.header?'<w:tblHeader/>':''}</w:trPr>${r.cells.map(c=>{
         const span=c.span||1, w=colsMm.slice(ci,ci+span).reduce((a,b)=>a+b,0); ci+=span;
-        return `<w:tc><w:tcPr><w:tcW w:w="${TW(w)}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:''}${c.bb?'<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="single" w:sz="12" w:space="0" w:color="000000"/><w:right w:val="nil"/></w:tcBorders>':c.nob?'<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>':''}${c.vert?'<w:textDirection w:val="btLr"/>':''}<w:vAlign w:val="${c.valign||'center'}"/></w:tcPr>${c.xml||wP('')}</w:tc>`;
+        return `<w:tc><w:tcPr><w:tcW w:w="${TW(w)}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:''}${c.vm==='top'?'<w:tcBorders><w:bottom w:val="nil"/></w:tcBorders>':c.vm==='cont'?'<w:tcBorders><w:top w:val="nil"/></w:tcBorders>':''}${c.bb?'<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="single" w:sz="12" w:space="0" w:color="000000"/><w:right w:val="nil"/></w:tcBorders>':c.nob?'<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>':''}${c.vert?'<w:textDirection w:val="btLr"/>':''}<w:vAlign w:val="${c.valign||'center'}"/></w:tcPr>${c.xml||wP('')}</w:tc>`;
       }).join('')}</w:tr>`;
     }).join('')}</w:tbl>`;
 }
@@ -5783,36 +5960,92 @@ async function oralDocx(cls, subs, ex){
 }
 
 /* ---------- سجل المدرس (Word) ---------- */
-async function teacherRecordDocx(cls, subs, mode){
+async function teacherRecordDocx(cls, subs, mode, o0={}){
   IMG_ID = 1;
-  const seq = seqMap(cls.id), st = DB.settings;
+  const o = {...trOptsDef(), ...o0}, seq = seqMap(cls.id), st = DB.settings, logo = await logoInfo(), blank = mode==='blank';
   const show = k => mode==='full' || (mode==='half' && ['a1','mid','a2','sai'].includes(k));
-  const keys = ['a1','mid','a2','sai','fin','final','sec','final2'];
-  const heads = ['معدل الفصل الأول','درجة نصف السنة','معدل الفصل الثاني','معدل السعي السنوي','درجة نهاية السنة','الدرجة النهائية','درجة الدور الثاني','الدرجة النهائية'];
-  const cols = [9, 52, ...keys.map(()=>12), 29];               // = 186 ملم
-  const secs = (ST.sec ? [ST.sec] : secsOf(cls.id)).filter(x=>studentsOf(cls.id, x).length);
-  const parts = [];
-  subs.forEach(subj=>secs.forEach(sec=>{
-    const list = studentsOf(cls.id, sec), nPages = Math.max(2, Math.ceil(list.length/44)), per = Math.ceil(list.length/nPages);
-    const rh = Math.max(5.2, Math.min(9.4, 224/per));
-    const title = {header:true, h:17, cells:[
-      {span:2, nob:true, valign:'top', xml: wLines([st.type, st.school], wst('teacher','school',12))},
-      {span:7, nob:true, valign:'top', xml: wLines(['سجل درجات المادة: '+subj.name], wst('teacher','title',14)) + wLines(['للعام الدراسي: '+AR(st.year)], wst('teacher','year',14))},
-      {span:2, nob:true, valign:'top', xml: wLines(['الصف: '+secLabel(cls, sec)], wst('teacher','cls',12))}]};
-    const hdr = {header:true, h:18, cells:[{xml:wLines(['ت'],wst('teacher','th',10))}, {xml:wLines(['اسم الطالب'],wst('teacher','th',10))}, ...heads.map(t=>({xml:wLines([t],wst('teacher','th',8))})), {xml:wLines(['ملاحظات'],wst('teacher','th',10))}]};
-    const rows = list.map(s=>{ const c = calcFor(s.id, subj.id, cls), dx = disEx(s.id, subj.id);
-      return {h:rh, cells:[{xml:wLines([AR(seq[s.id])],wst('teacher','seq',11))}, {xml:wP(wR(s.name,wst('teacher','names',10.5)))},
-        ...(dx ? [{span:keys.length, xml:wLines(['معفى'],wst('teacher','grades',11))}] : keys.map(k=>({xml: show(k) ? (k==='fin' && c.exempt ? wLines(['معفى'],wst('teacher','grades',9)) : wLines([GW(c.ab?.[k] ? ABS : c[k])],wst('teacher','grades',12))) : wP('')}))),
-        {xml:wLines([s.notes||''],wst('teacher','notes',8))}]}; });
-    if (parts.length) parts.push(wBreak());
-    parts.push(wTbl(cols, [title, hdr, ...rows]));
-  }));
-  const footer = wTbl([15, 55, 46, 55, 15], [{cells:[{nob:true},{nob:true, xml:wLines(['اسم المدرس'],wst('teacher','footer',13))},{nob:true, xml:wP(wR('صفحة ',wst('teacher','pageno',9,{b:false}))+'<w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>',{align:'center'})},{nob:true, xml:wLines([st.principal,'المدير'],wst('teacher','footer',13))},{nob:true}]}], {noBorder:true});
-  return buildDocx({body:parts.join(''), footer, margins:{top:9, bottom:22, right:15, left:9, footer:6}, title:'سجل المدرس'});
+  const cols = trCols(o), SR = trStatRows(o);
+  /* عرض الكتابة 176 ملم (210 − 25 − 9) */
+  const nameW = o.r2 ? 38 : 44, notesW = o.r2 ? 14 : 26, gW = 11, dW = 10, wW = o.r2 ? 18 : 21;
+  const widths = [8, nameW, ...cols.flatMap(([k])=>k==='final' ? [dW, wW] : [gW]), notesW];
+  const sumW = widths.reduce((a,b)=>a+b,0); widths[1] += 176 - sumW;
+  const parts = [], page = x => { if (parts.length) parts.push(wBreak()); parts.push(x); };
+  const G = (t, sz=11) => wLines([t], wst('teacher','grades',sz));
+  const rh = 7.9;
+  subs.forEach(subj=>{
+    const secs = (ST.sec ? [ST.sec] : secsOf(cls.id)).filter(x=>studentsOf(cls.id, x).filter(s=>trTakes(s, subj)).length);
+    if (!secs.length) return;
+    if (o.cover){
+      const T = trTeachers(cls, subj, secs);
+      page(wTbl([88,88], [{cells:[{nob:true, xml: wTbl([84], [{cells:[{xml: wLines([...trCoverSchool(), st.gender].filter(Boolean), wst('trcover','school',20))}]}], {bsz:18})}, {nob:true, xml: logo ? wP(wImg(34, logo.ratio),{align:'center'}) : ''}]}], {noBorder:true})
+        + wP(wR('سجل درجات', wst('trcover','title',40)), {align:'center', before:TW(26)})
+        + wP(wR('مادة '+subj.name, wst('trcover','subj',36)), {align:'center', before:TW(6)})
+        + wP(wR('للصف', wst('trcover','lbl',28)), {align:'center', before:TW(8)})
+        + wP(wR(cls.name, wst('trcover','cls',36)), {align:'center', before:TW(4)})
+        + wP(wR('للعام الدراسي '+AR(st.year), wst('trcover','year',26)), {align:'center', before:TW(8)})
+        + wP(wR('مدرسو المادة', {...wst('trcover','tch',22), u:true}), {align:'center', before:TW(20)})
+        + wTbl([40, 80], T.map(x=>({h:10, cells:[{nob:true, xml:wP(wR('الشعبة ( '+x.sec+' )', wst('trcover','secs',16)))}, {bb:true, xml:wP(wR(x.t||'', wst('trcover','secs',16)))}]})), {noBorder:true}));
+    }
+    const head = sec => wLines(['سجل درجات المدرسين في المدارس المتوسطة والثانوية'], wst('teacher','title',13))
+      + (()=>{ const sch = trSchool(), mid = 'الصف '+cls.name+' ( '+sec+' )   الموضوع: ', yr = 'العام الدراسي '+AR(st.year);
+        /* الأعمدة على قدر نصوصها، والخط يصغر للنصوص الطويلة حتى يبقى الرأس سطراً واحداً */
+        const L = [sch.length, (mid+subj.name).length, yr.length], need = f => L.map(n=>n*0.21*f + 3);
+        let fz = 11; while (fz > 8 && need(fz).reduce((a,b)=>a+b,0) > 176) fz -= 0.5;
+        const n = need(fz), T = n.reduce((a,b)=>a+b,0), side = Math.max(n[0], n[2]);
+        /* الأفضل جانبان متساويان ليتوسط الصف والمادة الصفحة، وإلا فعلى قدر النصوص */
+        const w = 176 - 2*side >= n[1] ? [side, 176 - 2*side, side].map(Math.round) : n.map(x=>Math.round(x*176/T));
+        w[1] = 176 - w[0] - w[2];
+        return wTbl(w, [{cells:[{nob:true, xml:wP(wR(sch, wst('teacher','school',fz)))},
+          {nob:true, xml:wP(wR(mid, wst('teacher','cls',fz)) + wR(subj.name, wst('teacher','title',fz)), {align:'center'})},
+          {nob:true, xml:wP(wR(yr, wst('teacher','year',fz)), {align:'left'})}]}], {noBorder:true}); })();
+    const hdr = [
+      {h:22, cells:[{vm:'top', xml:wLines(['ت'],wst('teacher','th',8))}, {vm:'top', xml:wLines(['اسم الطالب'],wst('teacher','th',10))},
+        ...cols.map(([k,t])=> k==='final' ? {span:2, xml:wLines([t],wst('teacher','th',8.5))} : {vm:'top', xml:wLines([t],wst('teacher','th',8))}),
+        {vm:'top', xml:wLines(['الملاحظات'],wst('teacher','th',10))}]},
+      {h:7, cells:[{vm:'cont'}, {vm:'cont'}, ...cols.flatMap(([k])=> k==='final' ? [{xml:wLines(['رقماً'],wst('teacher','th',8.5))}, {xml:wLines(['كتابةً'],wst('teacher','th',8.5))}] : [{vm:'cont'}]), {vm:'cont'}]}];
+    const gcell = (c, k) => !show(k) ? wP('') : (k==='fin' && c.exempt) ? G('معفى', 8.5) : G(GW(c.ab?.[k] ? ABS : c[k]), 11);
+    const sRow = s => { const c = calcFor(s.id, subj.id, cls), dx = disEx(s.id, subj.id);
+      return {h:rh, cells:[{xml:wLines([AR(seq[s.id])],wst('teacher','seq',10.5))}, {xml:wP(wR(s.name,wst('teacher','names',10)))},
+        ...(dx ? [{span:cols.length+1, xml:G('معفى')}] : cols.flatMap(([k])=> k==='final' ? [{xml:gcell(c,k)}, {xml: show(k) ? wLines([numWordsAr(c.ab?.final ? ABS : c.final)], wst('teacher','grades',8)) : wP('')}] : [{xml:gcell(c,k)}])),
+        {xml:wLines([s.notes||''],wst('teacher','notes',7.5))}]}; };
+    const eRow = () => ({h:rh, cells:widths.map(()=>({xml:wP('')}))});
+    const stRow = (S, key, lab) => ({h:rh, cells:[{xml:wP('')}, {xml:wP(wR(lab, wst('teacher','names',10)))}, ...cols.map(([k])=>({span:k==='final'?2:1, xml: G(!blank && show(k) ? trCell(S[k], key) : '', 10.5)})), {xml:wP('')}]});
+    secs.forEach(sec=>{
+      const list = studentsOf(cls.id, sec).filter(s=>trTakes(s, subj));
+      const nPages = Math.max(2, Math.ceil((list.length + SR.length) / TR_ROWS));
+      const S = {}; cols.forEach(([k])=>S[k] = trStat(list, cls, subj, k));
+      const tch = teacherOf(cls.id, subj.id, sec);
+      for (let i=0; i<nPages; i++){
+        const last = i===nPages-1, cap = last ? TR_ROWS - SR.length : TR_ROWS;
+        const part = list.slice(i*TR_ROWS, i*TR_ROWS + cap);
+        const rows = [...hdr, ...part.map(sRow), ...Array.from({length:Math.max(0, cap-part.length)}, eRow), ...(last ? SR.map(([key,lab])=>stRow(S, key, lab)) : [])];
+        page(head(sec) + wTbl(widths, rows) + wP('', {line:120})
+          + wTbl([66, 44, 66], [{cells:[{nob:true, xml:wLines(['مدرس المادة', tch].filter(Boolean), wst('teacher','footer',12))}, {nob:true, xml:''}, {nob:true, xml:wLines([st.principal, 'المدير'], wst('teacher','footer',12))}]}], {noBorder:true}));
+      }
+    });
+    if (o.final){
+      const all = secs.flatMap(sc=>studentsOf(cls.id, sc).filter(s=>trTakes(s, subj)));
+      const S = {}; cols.forEach(([k])=>S[k] = trStat(all, cls, subj, k));
+      const fw = [40, ...cols.map(()=>Math.floor((176-40-24)/cols.length*10)/10)]; fw.push(176 - fw.reduce((a,b)=>a+b,0));
+      const thF = {h:26, cells:[{xml:wP('')}, ...cols.map(([,t])=>({xml:wLines([t],wst('teacher','th',8.5))})), {xml:wLines(['الملاحظات'],wst('teacher','th',10))}]};
+      let x = head(secs.length>1 ? 'كل الشعب' : secs[0]) + wP(wR('جدول النسب النهائية', {...wst('teacher','title',18), u:true}), {align:'center', before:TW(6), after:TW(4)})
+        + wTbl(fw, [thF, ...SR.map(([key,lab])=>({h:11, cells:[{xml:wP(wR(lab, wst('teacher','names',11)))}, ...cols.map(([k])=>({xml:G(!blank && show(k) ? trCell(S[k], key) : '', 11)})), {xml:wP('')}]}))]);
+      if (secs.length>1){
+        const bw = [40, ...cols.map(()=>(176-40)/cols.length)];
+        x += wP(wR('نسبة النجاح في كل شعبة (الناجحون / المشتركون)', wst('teacher','title',13)), {align:'center', before:TW(9), after:TW(3)})
+          + wTbl(bw, [{h:26, cells:[{xml:wLines(['الشعبة'],wst('teacher','th',10))}, ...cols.map(([,t])=>({xml:wLines([t],wst('teacher','th',8.5))}))]},
+            ...secs.map(sc=>{ const L = studentsOf(cls.id, sc).filter(s=>trTakes(s, subj));
+              return {h:12, cells:[{xml:wLines(['( '+sc+' )', teacherOf(cls.id, subj.id, sc)].filter(Boolean), wst('teacher','names',10))}, ...cols.map(([k])=>{ const q = trStat(L, cls, subj, k); return {xml: !blank && show(k) && q.n ? wLines([trPct(q.pct), `${AR(q.pass)} / ${AR(q.n)}`], wst('teacher','grades',9.5)) : wP('')}; })]}; })]);
+      }
+      page(x);
+    }
+  });
+  /* هوامش معكوسة كالسجل الوسطي: العلوي 19 ملم، وهامش التوثيق 2.5 سم يميناً في الفردية ويساراً في الزوجية */
+  return buildDocx({body:parts.join(''), mirror:true, logo, margins:{top:19, bottom:9, left:9, right:25}, title:'سجل المدرس'});
 }
 
 /* ---------- السجل الوسطي (Word) ---------- */
-async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
+async function centralDocx(cls, list, {blank=false, cover=true, index=true, extra=0}={}){
   IMG_ID = 1;
   const seq = seqMap(cls.id), st = DB.settings, logo = await logoInfo(), pm = PM();
   const parts = [];
@@ -5832,10 +6065,11 @@ async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
     page(wTbl(SC([8,48,22,15,8,48,22,15]), [{header:true, h:8, cells:[...H,...H].map(t=>({xml:wLines([t],wst('index','th',9))}))}, ...pairs.map(p=>({h:6.6, atLeast:true, cells:[...cellsOf(p[0]), ...cellsOf(p[1])]}))]));
   }
   const KH = [['a1','معدل الفصل الاول'],['mid','نصف السنة'],['a2','معدل الفصل الثاني'],['sai','درجة السعي السنوي'],['fin','درجة الامتحان النهائي'],['final','الدرجة النهائية'],['sec','درجة الاكمال'],['final2','الدرجة النهائية بعد الاكمال']];
-  list.forEach(s=>{
-    const r = studentResult(s), min = cls.ministerial;
+  const BL = blankStudents(cls, extra, seq); Object.assign(seq, BL.seq);
+  [...list, ...BL.list].forEach(s=>{
+    const r = s._blank ? blankResult(cls) : studentResult(s), min = cls.ministerial, blank0 = blank || !!s._blank;
     const val = (c,k) => {
-      if (blank) return '';
+      if (blank0) return '';
       const G = wst('central','grades',12);
       if (k==='fin' && c.exempt) return wLines(['معفى'],wst('central','grades',9));
       if (c.ab?.[k]) return wP(wGrade(null, ABS, G),{align:'center'});
@@ -5853,8 +6087,8 @@ async function centralDocx(cls, list, {blank=false, cover=true, index=true}={}){
       {nob:true, xml:wLines(['سجل درجات المدارس الثانوية'],wst('central','title',16)) + wLines(['للعام الدراسي '+AR(st.year)],wst('central','year',13))},
       {nob:true, xml: logo ? wP(wImg(24, logo.ratio),{align:'center'}) : ''}]}], {noBorder:true});
     const info = wTbl(SC([96,50,40]), [{h:9, cells:[
-      {nob:true, xml:wP(wR('اسم الطالب: ',wst('central','info',13))+wR(s.name,{...wst('central','info',13),u:true}))},
-      {nob:true, xml:wP(wR('الصف: ',wst('central','info',13))+wR(secLabel(cls,s.section),{...wst('central','info',13),u:true}),{align:'center'})},
+      {nob:true, xml:wP(wR('اسم الطالب: ',wst('central','info',13))+(s._blank ? wR(BLANK_NAME.slice(0,28),wst('central','info',13)) : wR(s.name,{...wst('central','info',13),u:true})))},
+      {nob:true, xml:wP(wR('الصف: ',wst('central','info',13))+wR(secLabel(cls, s._blank ? '      ' : s.section),{...wst('central','info',13),u:true}),{align:'center'})},
       {nob:true, xml:wP(wR('رقم القيد: '+(s.num?AR(s.num):'__________'),wst('central','info',13)),{align:'center'})}]}], {noBorder:true});
     /* صفوف الجدول تملأ الصفحة: ارتفاع الكتابة 269 ملم يُطرح منه الرقم والرأس والبيانات وعناوين الأعمدة والتذييل (≈ 97 ملم)، ويُوزَّع الباقي بالتساوي على صفوف المواد والمجاميع */
     const subjRows = r.rows.filter(x=>!x.skip||x.dis).length, nR = subjRows + (cls.ministerial ? 2 : 3);
